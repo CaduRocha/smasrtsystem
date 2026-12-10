@@ -1,0 +1,6 @@
+{
+  "name": "@smartsummit/shared",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Código compartilhado entre site e backoffice: camada de dados (DataSource), tipos, utilitários, Design System HubSmart e ícones."
+}

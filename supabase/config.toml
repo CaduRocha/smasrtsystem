@@ -1,0 +1,19 @@
+# Supabase local (npx supabase start). Só o que difere do padrão.
+project_id = "smartsummit"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+# backoffice local: o link de convite e de "esqueci minha senha" volta para cá
+site_url = "http://localhost:3001"
+additional_redirect_urls = ["http://localhost:3001/login"]
+# ninguém se cadastra sozinho: acesso só por convite (PRD 4)
+enable_signup = false
+
+[auth.email]
+enable_signup = false

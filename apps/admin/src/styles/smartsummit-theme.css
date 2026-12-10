@@ -1,0 +1,234 @@
+/*
+ * Tema SmartSummit 2027 para o backoffice (PRD 2.1, revisto na 2.5).
+ * Mescla o Design System do site (Guia Pocket: navy #000049, roxo #4E008E, verde #40C1AC) com o DS HubSmart.
+ * Muda só cores. Mantém do HubSmart: fonte do sistema (IBM Plex Sans), estrutura de navegação, formulários,
+ * espaçamentos, raios e componentes. Ativo com data-ds-brand="smartsummit" na raiz (DsRoot).
+ * Regras da marca respeitadas: verde só em destaques (indicadores, traços, contornos, superfícies escuras),
+ * nunca como texto sobre branco (contraste 2,2:1); destaque de texto em fundo claro é roxo.
+ */
+
+/* ---------- Escala da marca (roxo #4E008E, mais vivo no interativo) ---------- */
+[data-ds-brand="smartsummit"] {
+  --ss-navy: #000049;
+  --ss-purple: #4e008e;
+  --ss-green: #40c1ac;
+  --ss-green-strong: #1f8f7d; /* verde escurecido p/ ícones sobre branco (3,6:1) */
+  --ss-gradient: linear-gradient(90deg, #4e008e 0%, #40c1ac 100%);
+
+  --brand-primary-25: #f8f2fd;
+  --brand-primary-50: #f1e4fb;
+  --brand-primary-100: #e1c6f6;
+  --brand-primary-200: #c99bee;
+  --brand-primary-300: #b06fe3;
+  --brand-primary-400: #9545d6;
+  --brand-primary-500: #7a1fc6;
+  --brand-primary-600: #6408b0;
+  --brand-primary-700: #4e008e;
+  --brand-primary-800: #3d0070;
+  --brand-primary-900: #2c0052;
+  --brand-primary-950: #1b0033;
+  --brand-primary-a16: #9545d629;
+  --brand-primary-a26: #9545d642;
+  --brand-primary-a35: #9545d659;
+  --brand-primary-a45: #9545d673;
+  --kv-gradient-start: #4e008e;
+  --kv-gradient-mid: #1d0a6e;
+  --kv-gradient-end: #000049;
+}
+
+/* ---------- Claro: neutros puxados para o navy ---------- */
+[data-ds-platform="backoffice"][data-ds-brand="smartsummit"][data-ds-theme="light"],
+[data-ds-platform="backoffice"][data-ds-brand="smartsummit"]:not([data-ds-theme]) {
+  --color-neutral-bg: #f5f5fa;
+  --color-neutral-bg-subtle: #f3f3f9;
+  --color-neutral-bg-surface: #ffffff;
+  --color-neutral-bg-surface-hover: #f0f0f7;
+  --color-neutral-bg-surface-selected: #e6e6f1;
+  --color-neutral-bg-field: #ffffff;
+  --color-neutral-bg-disabled: #ececf3;
+  --color-neutral-bg-inverse: #000049;
+  --color-neutral-text: #10104a;
+  --color-neutral-text-secondary: #545478;
+  --color-neutral-text-placeholder: #7b7b99;
+  --color-neutral-text-disabled: #a5a5bd;
+  --color-neutral-border: #dedeea;
+  --color-neutral-border-subtle: #e9e9f2;
+  --color-neutral-border-strong: #a7a7c2;
+  --color-neutral-icon: #26265c;
+  --color-neutral-icon-secondary: #74749a;
+  --color-neutral-skeleton: #e6e6f1;
+  --color-neutral-skeleton-highlight: #f5f5fa;
+  --color-primary-interactive: var(--brand-primary-600);
+  --color-primary-interactive-hover: var(--brand-primary-700);
+  --color-primary-interactive-pressed: var(--brand-primary-800);
+  --color-primary-surface: var(--brand-primary-25);
+  --color-primary-surface-hover: var(--brand-primary-50);
+  --color-primary-text: var(--brand-primary-700);
+  --color-primary-border-focus: var(--brand-primary-600);
+  --color-success-bg-surface: #e6f7f3;
+  --color-success-text: #0d5c50;
+  --color-success-icon: var(--ss-green-strong);
+  --color-info-bg-surface: #eceefc;
+  --color-info-text: #1b237a;
+  --color-info-icon: #3542c8;
+  --color-dataviz-categorical-01: #6408b0;
+  --color-dataviz-categorical-02: #2fb39d;
+  --color-dataviz-categorical-03: #1f2a9e;
+  --color-dataviz-categorical-04: #f2a516;
+  --color-dataviz-categorical-05: #d6338f;
+  --color-dataviz-categorical-06: #5fa8ff;
+  --color-dataviz-categorical-07: #9545d6;
+  --color-dataviz-categorical-08: #e5533d;
+  --color-dataviz-sequential-01: #c99bee;
+  --color-dataviz-sequential-02: #9545d6;
+  --color-dataviz-sequential-03: #6408b0;
+  --color-dataviz-sequential-04: #4e008e;
+  --color-dataviz-sequential-05: #000049;
+}
+
+/* ---------- Escuro: navy profundo no lugar do cinza ---------- */
+[data-ds-platform="backoffice"][data-ds-brand="smartsummit"][data-ds-theme="dark"] {
+  --color-neutral-bg: #03032b;
+  --color-neutral-bg-subtle: #070735;
+  --color-neutral-bg-surface: #0a0a3c;
+  --color-neutral-bg-surface-hover: #13134c;
+  --color-neutral-bg-surface-selected: #1c1c5a;
+  --color-neutral-bg-field: #0a0a3c;
+  --color-neutral-bg-disabled: #15154d;
+  --color-neutral-bg-inverse: #ececf7;
+  --color-neutral-text: #eeeef8;
+  --color-neutral-text-secondary: #a9a9cf;
+  --color-neutral-text-placeholder: #7f7fae;
+  --color-neutral-text-disabled: #5c5c8c;
+  --color-neutral-text-inverse: #000049;
+  --color-neutral-border: #26266b;
+  --color-neutral-border-subtle: #1c1c5c;
+  --color-neutral-border-strong: #4a4a8f;
+  --color-neutral-icon: #d6d6ee;
+  --color-neutral-icon-secondary: #8d8dbb;
+  --color-neutral-skeleton: #1c1c5a;
+  --color-neutral-skeleton-highlight: #26266b;
+  --color-primary-interactive: var(--brand-primary-500);
+  --color-primary-interactive-hover: var(--brand-primary-400);
+  --color-primary-interactive-pressed: var(--brand-primary-600);
+  --color-primary-surface: var(--brand-primary-a16);
+  --color-primary-surface-hover: var(--brand-primary-a26);
+  --color-primary-text: var(--brand-primary-200);
+  --color-primary-border-focus: var(--brand-primary-300);
+  --color-success-icon: var(--ss-green);
+  --color-dataviz-categorical-01: #b06fe3;
+  --color-dataviz-categorical-02: #40c1ac;
+  --color-dataviz-categorical-03: #6f7cff;
+  --color-dataviz-categorical-04: #f7b733;
+  --color-dataviz-categorical-05: #ff5fb0;
+  --color-dataviz-categorical-06: #7cc4ff;
+  --color-dataviz-categorical-07: #c99bee;
+  --color-dataviz-categorical-08: #ff7a63;
+}
+
+/* ---------- Menu lateral: navy da marca (mesma estrutura e itens) ---------- */
+[data-ds-brand="smartsummit"] .menu {
+  --m-fg: rgba(255, 255, 255, 0.86);
+  --m-fg-2: rgba(255, 255, 255, 0.58);
+  --m-hover: rgba(255, 255, 255, 0.08);
+  --m-line: rgba(255, 255, 255, 0.1);
+  background: radial-gradient(120% 60% at 0% 100%, rgba(78, 0, 142, 0.55), transparent 70%), var(--ss-navy);
+  border-right-color: transparent;
+  color: var(--m-fg);
+}
+[data-ds-brand="smartsummit"][data-ds-theme="dark"] .menu { background: radial-gradient(120% 60% at 0% 100%, rgba(78, 0, 142, 0.45), transparent 70%), #00002a; border-right-color: var(--color-neutral-border-subtle); }
+[data-ds-brand="smartsummit"] .menu .logo { color: #fff; }
+[data-ds-brand="smartsummit"] .menu .logo__ev { color: var(--ss-green); }
+[data-ds-brand="smartsummit"] .menu .menu__top .ib .i,
+[data-ds-brand="smartsummit"] .menu .i { color: var(--m-fg-2); }
+[data-ds-brand="smartsummit"] .menu .ib:hover { background: var(--m-hover); }
+[data-ds-brand="smartsummit"] .menu .ib[aria-pressed="true"] { background: var(--m-hover); }
+[data-ds-brand="smartsummit"] .menu .msec { color: var(--m-fg-2); }
+[data-ds-brand="smartsummit"] .menu .mbtn,
+[data-ds-brand="smartsummit"] .menu .msub { position: relative; color: var(--m-fg); }
+[data-ds-brand="smartsummit"] .menu .msub { color: var(--m-fg-2); }
+[data-ds-brand="smartsummit"] .menu .mbtn:hover,
+[data-ds-brand="smartsummit"] .menu .msub:hover { background: var(--m-hover); color: #fff; }
+[data-ds-brand="smartsummit"] .menu .mbtn:hover .i { color: #fff; }
+[data-ds-brand="smartsummit"] .menu .mbtn[aria-expanded="true"] { color: #fff; }
+[data-ds-brand="smartsummit"] .menu .mbtn[aria-current="page"],
+[data-ds-brand="smartsummit"] .menu .msub[aria-current="page"] { background: rgba(64, 193, 172, 0.16); color: #fff; font-weight: 500; }
+[data-ds-brand="smartsummit"] .menu .mbtn[aria-current="page"] .i { color: var(--ss-green); }
+[data-ds-brand="smartsummit"] .menu .mbtn[aria-current="page"]::before,
+[data-ds-brand="smartsummit"] .menu .msub[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 2px 2px 0; background: var(--ss-green); }
+[data-ds-brand="smartsummit"] .menu .caret { color: var(--m-fg-2); }
+[data-ds-brand="smartsummit"] .menu .menu__foot { border-top-color: var(--m-line); }
+[data-ds-brand="smartsummit"] .menu .menu__foot .muted,
+[data-ds-brand="smartsummit"] .menu .menu__ver { color: var(--m-fg-2); }
+[data-ds-brand="smartsummit"] .menu :focus-visible { outline-color: var(--ss-green); }
+
+/* ---------- Topo: mesma barra, com o traço degradê da marca ---------- */
+[data-ds-brand="smartsummit"] .topbar { border-bottom: 0; box-shadow: none; position: sticky; }
+[data-ds-brand="smartsummit"] .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ss-gradient); }
+
+/* ---------- Destaques vivos em componentes existentes ---------- */
+[data-ds-brand="smartsummit"] .tabs__ink { background: var(--ss-gradient); height: 3px; }
+[data-ds-brand="smartsummit"] .tab[aria-selected="true"] { color: var(--color-primary-text); }
+[data-ds-brand="smartsummit"] .prog__fill { background: var(--ss-gradient); }
+[data-ds-brand="smartsummit"] .count { background: var(--color-primary-surface); color: var(--color-primary-text); }
+[data-ds-brand="smartsummit"] .tab[aria-selected="true"] .count { background: var(--color-primary-interactive); color: #fff; }
+[data-ds-brand="smartsummit"] .btn--primary { box-shadow: 0 1px 0 rgba(0, 0, 73, 0.12); }
+[data-ds-brand="smartsummit"] .page-head h1,
+[data-ds-brand="smartsummit"] .page-head__title { color: var(--color-neutral-text); }
+[data-ds-brand="smartsummit"] .avatar { background: var(--brand-primary-50); color: var(--brand-primary-700); }
+[data-ds-brand="smartsummit"][data-ds-theme="dark"] .avatar { background: var(--brand-primary-a26); color: var(--brand-primary-100); }
+[data-ds-brand="smartsummit"] .tag--primary { background: var(--brand-primary-50); color: var(--brand-primary-700); }
+[data-ds-brand="smartsummit"][data-ds-theme="dark"] .tag--primary { background: var(--brand-primary-a26); color: var(--brand-primary-100); }
+
+/* ---------- Login: lado da marca com navy, roxo e verde ---------- */
+[data-ds-brand="smartsummit"] .login__brand { background: radial-gradient(90% 70% at 100% 0%, rgba(78, 0, 142, 0.95), transparent 70%), radial-gradient(70% 60% at 20% 110%, rgba(64, 193, 172, 0.35), transparent 70%), var(--ss-navy); }
+[data-ds-brand="smartsummit"] .login__brand::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--ss-gradient); }
+[data-ds-brand="smartsummit"] .menu.is-collapsed .msec { background: var(--m-line); }
+
+/* ---------- Formulário público "Seja palestrante" (rota pública do backoffice) ---------- */
+[data-ds-produto="hubsmart"] .pub { min-height: 100vh; display: flex; flex-direction: column; background: var(--color-neutral-bg); color: var(--color-neutral-text); }
+[data-ds-produto="hubsmart"] .pub__bar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(5vw, 20px); background: var(--ss-navy); position: relative; }
+[data-ds-produto="hubsmart"] .pub__bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ss-gradient); }
+[data-ds-produto="hubsmart"] .pub__logo img { height: 34px; width: auto; display: block; }
+[data-ds-produto="hubsmart"] .pub__site { display: inline-flex; align-items: center; gap: var(--space-100); color: #fff; text-decoration: none; opacity: .85; }
+[data-ds-produto="hubsmart"] .pub__site:hover { opacity: 1; text-decoration: underline; }
+[data-ds-produto="hubsmart"] .pub__site .i { color: var(--ss-green); }
+[data-ds-produto="hubsmart"] .pub__hero { background: radial-gradient(80% 120% at 100% 0%, rgba(78, 0, 142, .9), transparent 65%), var(--ss-navy); color: #fff; padding: 48px max(5vw, 20px) 96px; }
+[data-ds-produto="hubsmart"] .pub__in { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-400); }
+[data-ds-produto="hubsmart"] .pub__eyebrow { color: var(--ss-green); }
+[data-ds-produto="hubsmart"] .pub__title { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: 600; }
+[data-ds-produto="hubsmart"] .pub__lead { margin: 0; color: rgba(255, 255, 255, .8); max-width: 62ch; }
+[data-ds-produto="hubsmart"] .pub__steps { list-style: none; margin: var(--space-200) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-300); }
+[data-ds-produto="hubsmart"] .pub__steps li { display: flex; gap: var(--space-300); align-items: flex-start; padding: var(--space-400); border-radius: var(--radius-surface); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+[data-ds-produto="hubsmart"] .pub__steps li div { display: flex; flex-direction: column; gap: var(--space-100); }
+[data-ds-produto="hubsmart"] .pub__steps b { display: inline-flex; align-items: center; gap: var(--space-100); color: #fff; }
+[data-ds-produto="hubsmart"] .pub__steps b .i { color: var(--ss-green); }
+[data-ds-produto="hubsmart"] .pub__steps span:not(.pub__n) { color: rgba(255, 255, 255, .72); }
+[data-ds-produto="hubsmart"] .pub__n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ss-green); color: var(--ss-navy); font-weight: 600; font-size: 14px; }
+[data-ds-produto="hubsmart"] .pub__main { width: 100%; max-width: calc(880px + 2 * max(5vw, 20px)); margin: -64px auto 0; padding: 0 max(5vw, 20px) 64px; box-sizing: border-box; scroll-margin-top: 16px; }
+[data-ds-produto="hubsmart"] .pub__card { display: flex; flex-direction: column; gap: var(--space-500); padding: var(--space-600); border-radius: var(--radius-overlay); background: var(--color-neutral-bg-surface); border: 1px solid var(--color-neutral-border); box-shadow: 0 12px 32px rgba(0, 0, 73, .08); }
+[data-ds-produto="hubsmart"] .pub__card .fgrid { display: grid; gap: var(--space-400); }
+[data-ds-produto="hubsmart"] .pub__card .fgrid .s2 { grid-column: 1 / -1; }
+[data-ds-produto="hubsmart"] .pub__photorow { display: flex; gap: var(--space-400); align-items: flex-end; }
+[data-ds-produto="hubsmart"] .pub__photorow .grow { flex: 1; min-width: 0; }
+[data-ds-produto="hubsmart"] .pub__photo { flex: none; margin-bottom: 4px; width: 104px; height: 104px; border-radius: var(--radius-surface); overflow: hidden; display: grid; place-items: center; background: var(--brand-primary-50); color: var(--brand-primary-700); }
+[data-ds-produto="hubsmart"][data-ds-theme="dark"] .pub__photo { background: var(--brand-primary-a16); color: var(--brand-primary-200); }
+[data-ds-produto="hubsmart"] .pub__photo img { width: 100%; height: 100%; object-fit: cover; }
+[data-ds-produto="hubsmart"] .pub__consent { display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-400); border-radius: var(--radius-surface); background: var(--color-neutral-bg-subtle); border: 1px solid var(--color-neutral-border-subtle); }
+[data-ds-produto="hubsmart"] .pub__consent.is-error { border-color: var(--color-critical-icon); }
+[data-ds-produto="hubsmart"] .pub__err { display: inline-flex; gap: var(--space-100); align-items: center; color: var(--color-critical-text); }
+[data-ds-produto="hubsmart"] .pub__submit { display: flex; align-items: center; gap: var(--space-400); flex-wrap: wrap; }
+[data-ds-produto="hubsmart"] .pub__submit .btn { height: var(--size-control-lg); padding: 0 var(--space-600); }
+[data-ds-produto="hubsmart"] .pub__done { align-items: flex-start; }
+[data-ds-produto="hubsmart"] .pub__done h2, [data-ds-produto="hubsmart"] .pub__done p { margin: 0; }
+[data-ds-produto="hubsmart"] .pub__done-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--color-success-bg-surface); color: var(--color-success-icon); }
+[data-ds-produto="hubsmart"] .pub__proto { padding: var(--space-200) var(--space-300); border-radius: var(--radius-control); background: var(--color-neutral-bg-subtle); font-family: var(--font-family-mono); }
+[data-ds-produto="hubsmart"] .pub__foot { margin-top: auto; padding: var(--space-500) max(5vw, 20px); text-align: center; color: var(--color-neutral-text-secondary); border-top: 1px solid var(--color-neutral-border-subtle); }
+[data-ds-produto="hubsmart"] .pub__foot a { color: var(--color-primary-text); }
+@media (max-width: 720px) {
+  [data-ds-produto="hubsmart"] .pub__steps { grid-template-columns: minmax(0, 1fr); }
+  [data-ds-produto="hubsmart"] .pub__card { padding: var(--space-400); }
+  [data-ds-produto="hubsmart"] .pub__main { margin-top: -48px; }
+  [data-ds-produto="hubsmart"] .pub__photorow { flex-direction: column; align-items: flex-start; }
+  [data-ds-produto="hubsmart"] .pub__photorow .grow { width: 100%; }
+}

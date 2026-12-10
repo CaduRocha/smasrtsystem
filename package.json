@@ -1,0 +1,48 @@
+{
+  "name": "smartsummit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SmartSummit 2027 · monorepo: site público (apps/site) e backoffice (apps/admin) com código compartilhado (packages/shared)",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:site": "npm run dev -w @smartsummit/site",
+    "dev:admin": "npm run dev -w @smartsummit/admin",
+    "build": "npm run build -w @smartsummit/site && npm run build -w @smartsummit/admin",
+    "typecheck": "npm run typecheck -w @smartsummit/site && npm run typecheck -w @smartsummit/admin",
+    "icons": "python3 scripts/icons.py node_modules/@phosphor-icons/core/assets/regular",
+    "spa": "node spa/build.mjs site && node spa/build.mjs admin",
+    "db:seed-sql": "node scripts/gen-seed-sql.mjs",
+    "db:start": "npx supabase start",
+    "db:reset": "npx supabase db reset",
+    "db:push": "npx supabase db push",
+    "db:hml": "npx supabase link --project-ref $SUPABASE_REF_HML && npx supabase db push",
+    "db:prod": "npx supabase link --project-ref $SUPABASE_REF_PROD && npx supabase db push",
+    "db:status": "npx supabase migration list"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/lexend": "^5.3.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.25"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

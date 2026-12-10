@@ -1,0 +1,66 @@
+/*
+ * Design System InvestSmart / Smart — componentes de referência (HTML/CSS)
+ * Espelham os componentes publicados no Figma (Foundations - Core).
+ * Dependem de tokens.css e de um elemento ancestral com
+ * data-ds-platform, data-ds-theme e data-ds-brand.
+ * Só usam var(--...): nenhum valor solto.
+ */
+
+/* ---------- Ícone (Phosphor) ---------- */
+.ds-icon { width: var(--icon-size-md); height: var(--icon-size-md); flex: none; fill: currentColor; color: var(--color-neutral-icon); }
+.ds-icon--sm { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.ds-icon--lg { width: var(--icon-size-lg); height: var(--icon-size-lg); }
+.ds-icon--xl { width: var(--icon-size-xl); height: var(--icon-size-xl); }
+
+/* ---------- Variation ----------
+ * <span class="ds-variation" data-direction="up|down|neutral" data-size="md|sm">
+ *   <svg class="ds-icon ds-icon--sm">…trend-up…</svg>   (só no md)
+ *   +2,45%
+ * </span>
+ * Sempre sinal + cor; md também leva ícone. Menos tipográfico: − (U+2212).
+ */
+.ds-variation { display: inline-flex; align-items: center; gap: var(--space-050); font-family: var(--font-family-sans); font-weight: var(--font-weight-semibold); font-size: var(--font-size-13); line-height: var(--line-height-20); color: var(--color-value-neutral); white-space: nowrap; }
+[data-ds-platform="backoffice"] .ds-variation { font-weight: var(--font-weight-medium); font-size: var(--font-size-14); }
+.ds-variation[data-size="sm"] { font-weight: var(--font-weight-medium); font-size: var(--font-size-12); line-height: var(--line-height-16); }
+.ds-variation[data-direction="up"] { color: var(--color-value-positive); }
+.ds-variation[data-direction="down"] { color: var(--color-value-negative); }
+.ds-variation .ds-icon { color: currentColor; }
+
+/* ---------- Amount (App) ----------
+ * <span class="ds-amount" data-size="hero|row" data-privacy="off|on" data-value="R$ 12.480,00">R$ 12.480,00</span>
+ * Hero = Outfit (valor isolado de destaque). Row = Plex (lista, extrato, tabela: alinha em coluna).
+ * Privacidade: a tela inteira troca data-privacy="on"; o texto vira "R$ ••••••" (sempre 6 pontos).
+ */
+.ds-amount { font-family: var(--font-family-sans); font-weight: var(--font-weight-semibold); font-size: var(--font-size-16); line-height: var(--line-height-24); color: var(--color-neutral-text); white-space: nowrap; }
+.ds-amount[data-size="hero"] { font-family: var(--font-family-display); font-weight: var(--font-weight-bold); font-size: var(--font-size-30); line-height: var(--line-height-40); letter-spacing: -0.01em; }
+
+/* ---------- Privacy Toggle (App) ----------
+ * <button class="ds-privacy-toggle" aria-pressed="false" aria-label="Esconder valores">…eye…</button>
+ * Área de toque 44×44, ícone 20. aria-pressed="true" = valores ocultos (ícone eye-slash).
+ */
+.ds-privacy-toggle { display: inline-grid; place-items: center; width: var(--size-44); height: var(--size-44); padding: 0; border: 0; background: transparent; color: var(--color-neutral-icon-secondary); border-radius: var(--radius-round); cursor: pointer; transition: background-color var(--motion-duration-instant) var(--motion-ease-standard); }
+.ds-privacy-toggle:hover { background: var(--color-neutral-bg-surface-hover); }
+.ds-privacy-toggle:focus-visible { outline: var(--border-width-050) solid var(--color-primary-border-focus); outline-offset: var(--space-050); }
+.ds-privacy-toggle .ds-icon { color: currentColor; }
+
+/* ---------- Skeleton ----------
+ * <span class="ds-skeleton" data-shape="text|circle|block" style="--w:160px;--h:12px"></span>
+ * Pulso: cor base ↔ highlight, 800ms in-out, alternado. Sem shimmer.
+ * O contêiner que carrega recebe aria-busy="true"; os blocos são aria-hidden.
+ */
+.ds-skeleton { display: block; width: var(--w, 160px); height: var(--h, 12px); background: var(--color-neutral-skeleton); border-radius: var(--radius-indicator); animation: ds-skeleton-pulse var(--motion-duration-skeleton) var(--motion-ease-in-out) infinite alternate; }
+.ds-skeleton[data-shape="circle"] { width: var(--w, 40px); height: var(--w, 40px); border-radius: var(--radius-round); }
+.ds-skeleton[data-shape="block"] { width: var(--w, 160px); height: var(--h, 80px); }
+.ds-skeleton[data-shape="media"] { width: 100%; height: var(--h, 224px); border-radius: var(--radius-media); }
+@keyframes ds-skeleton-pulse { to { background: var(--color-neutral-skeleton-highlight); } }
+@media (prefers-reduced-motion: reduce) { .ds-skeleton { animation: none; } }
+
+/* Skeleton / App / List Row  e  Skeleton / Backoffice / Table Row */
+.ds-skeleton-row { display: flex; align-items: center; gap: var(--space-gap-stack); padding: var(--space-inset-row-y) var(--space-inset-surface); border-bottom: var(--border-width-025) solid var(--color-neutral-border-secondary, var(--color-neutral-border-subtle)); }
+[data-ds-platform="backoffice"] .ds-skeleton-row { padding: var(--space-inset-row-y) var(--space-inset-control-x); gap: var(--space-600); border-bottom-color: var(--color-neutral-border-subtle); }
+.ds-skeleton-row > .ds-grow { flex: 1; display: grid; gap: var(--space-200); }
+
+/* Skeleton / Backoffice / KPI Panel */
+.ds-skeleton-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); background: var(--color-neutral-bg-surface); overflow: hidden; }
+.ds-skeleton-panel > div { display: grid; gap: var(--space-300); padding: var(--space-inset-surface); border-right: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+.ds-skeleton-panel > div:last-child { border-right: 0; }

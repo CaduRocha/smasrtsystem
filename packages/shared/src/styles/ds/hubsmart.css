@@ -1,0 +1,670 @@
+/* HubSmart — componentes (Design System Smart). Gerado de src/produtos/hubsmart/componentes.css por npm run gerar.
+ * Escopado: só vale dentro de um elemento com data-ds-produto="hubsmart" data-ds-platform="backoffice" data-ds-brand="backoffice" data-ds-theme="light".
+ * Depende de tokens.css (e base.css). */
+:where([data-ds-produto="hubsmart"]), :where([data-ds-produto="hubsmart"]) *, :where([data-ds-produto="hubsmart"]) *::before, :where([data-ds-produto="hubsmart"]) *::after { box-sizing: border-box; }
+:where([data-ds-produto="hubsmart"]) {
+  background: var(--color-neutral-bg); color: var(--color-neutral-text); 
+  font-family: var(--font-family-sans);
+  
+  --check-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+}
+:where([data-ds-produto="hubsmart"]) *,
+:where([data-ds-produto="hubsmart"]) *::before,
+:where([data-ds-produto="hubsmart"]) *::after { box-sizing: border-box; }
+:where([data-ds-produto="hubsmart"]) :where(h1, h2, h3, h4, p) { margin: 0; }
+:where(:where([data-ds-produto="hubsmart"])) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:where(:where([data-ds-produto="hubsmart"])) input { font: inherit; color: inherit; }
+:where([data-ds-produto="hubsmart"]) :focus { outline: none; }
+:where([data-ds-produto="hubsmart"]) :focus-visible { outline: var(--border-width-100) solid var(--color-primary-focus-ring); outline-offset: var(--space-025); }
+:where([data-ds-produto="hubsmart"]) .i { width: var(--size-20); height: var(--size-20); flex: none; fill: currentColor; color: var(--color-neutral-icon); }
+:where([data-ds-produto="hubsmart"]) .i--16 { width: var(--size-16); height: var(--size-16); }
+:where([data-ds-produto="hubsmart"]) .i--32 { width: var(--size-32); height: var(--size-32); }
+:where([data-ds-produto="hubsmart"]) .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:where([data-ds-produto="hubsmart"]) .muted { color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .menu {
+  position: sticky; top: 0; height: 100vh; width: 240px; flex: none;
+  display: flex; flex-direction: column;
+  background: var(--color-neutral-bg-surface); border-right: var(--border-width-025) solid var(--color-neutral-border);
+  overflow: hidden;
+}
+:where([data-ds-produto="hubsmart"]) .menu__top { height: var(--size-56); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-300) 0 var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .logo { white-space: nowrap; }
+:where([data-ds-produto="hubsmart"]) .menu__body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--space-200) var(--space-300); display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .menu__foot { flex: none; padding: var(--space-300); border-top: var(--border-width-025) solid var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .mbtn,
+:where([data-ds-produto="hubsmart"]) .msub {
+  width: 100%; min-height: var(--size-control-sm); display: flex; align-items: center; gap: var(--space-200);
+  padding: var(--space-150) var(--space-300); border-radius: var(--radius-control);
+  color: var(--color-neutral-text);
+}
+:where([data-ds-produto="hubsmart"]) .msub { padding-left: var(--space-1000); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .mbtn:hover,
+:where([data-ds-produto="hubsmart"]) .msub:hover { background: var(--color-neutral-bg-surface-hover); color: var(--color-neutral-text); }
+:where([data-ds-produto="hubsmart"]) .mbtn__label,
+:where([data-ds-produto="hubsmart"]) .msub__label { flex: 1; min-width: 0; }
+:where([data-ds-produto="hubsmart"]) .mbtn[aria-expanded="true"],
+:where([data-ds-produto="hubsmart"]) .msub[aria-expanded="true"] { font-weight: 500; color: var(--color-neutral-text); }
+:where([data-ds-produto="hubsmart"]) .mbtn[aria-current="page"],
+:where([data-ds-produto="hubsmart"]) .msub[aria-current="page"] { background: var(--color-primary-surface); color: var(--color-primary-text); font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .mbtn[aria-current="page"] .i { color: var(--color-primary-text); }
+:where([data-ds-produto="hubsmart"]) .caret { color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) [aria-expanded="true"] > .caret { transform: rotate(180deg); }
+:where([data-ds-produto="hubsmart"]) .msubwrap { display: flex; flex-direction: column; gap: var(--space-050); overflow: hidden; }
+:where([data-ds-produto="hubsmart"]) .msubwrap[hidden] { display: none; }
+:where([data-ds-produto="hubsmart"]) .count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: var(--size-20); height: var(--size-20);
+  padding: 0 var(--space-150); border-radius: var(--radius-round);
+  background: var(--color-neutral-bg-surface-selected); color: var(--color-neutral-text-secondary);
+}
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed { width: var(--size-56); }
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .menu__top { justify-content: center; padding: 0; }
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .logo,
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .mbtn__label,
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .caret,
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .msubwrap { display: none; }
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .menu__body,
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .menu__foot { padding-left: var(--space-300); padding-right: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .mbtn { width: var(--size-control-sm); padding: var(--space-150); justify-content: center; }
+:where([data-ds-produto="hubsmart"]) .ib { width: var(--size-control-sm); height: var(--size-control-sm); display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-control); flex: none; }
+:where([data-ds-produto="hubsmart"]) .ib:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .ib:active { background: var(--color-neutral-bg-surface-selected); }
+:where([data-ds-produto="hubsmart"]) .ib[aria-pressed="true"] { background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .ib[aria-pressed="true"] .i { color: var(--color-primary-text); }
+:where([data-ds-produto="hubsmart"]) .btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-200);
+  height: var(--size-control-md); padding: 0 var(--space-400); border-radius: var(--radius-control);
+  border: var(--border-width-025) solid transparent; white-space: nowrap; flex: none;
+}
+:where([data-ds-produto="hubsmart"]) .btn .i { color: currentColor; }
+:where([data-ds-produto="hubsmart"]) .btn--sm { height: var(--size-control-sm); padding: 0 var(--space-300); gap: var(--space-150); }
+:where([data-ds-produto="hubsmart"]) .btn--sm .i { width: var(--size-16); height: var(--size-16); }
+:where([data-ds-produto="hubsmart"]) .btn--primary { background: var(--color-primary-interactive); color: var(--color-primary-on-interactive); }
+:where([data-ds-produto="hubsmart"]) .btn--primary:hover { background: var(--color-primary-interactive-hover); }
+:where([data-ds-produto="hubsmart"]) .btn--primary:active { background: var(--color-primary-interactive-pressed); }
+:where([data-ds-produto="hubsmart"]) .btn--secondary { background: var(--color-neutral-bg-surface); border-color: var(--color-neutral-border-strong); color: var(--color-neutral-text); }
+:where([data-ds-produto="hubsmart"]) .btn--secondary:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .btn--secondary:active { background: var(--color-neutral-bg-surface-selected); }
+:where([data-ds-produto="hubsmart"]) .btn--tertiary { color: var(--color-primary-text); }
+:where([data-ds-produto="hubsmart"]) .btn--tertiary:hover { background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .btn--tertiary:active { background: var(--color-primary-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .btn--danger { background: var(--color-critical-interactive); color: var(--color-critical-on-critical); }
+:where([data-ds-produto="hubsmart"]) .btn--danger:hover { background: var(--color-critical-interactive-hover); }
+:where([data-ds-produto="hubsmart"]) .btn[disabled] { cursor: not-allowed; background: var(--color-neutral-bg-disabled); color: var(--color-neutral-text-disabled); border-color: transparent; }
+:where([data-ds-produto="hubsmart"]) .btn.is-loading { pointer-events: none; }
+:where([data-ds-produto="hubsmart"]) .spin { animation: hubsmart-spin var(--motion-duration-800) var(--motion-ease-linear) infinite; }
+@keyframes hubsmart-spin { to { transform: rotate(360deg); } }
+:where([data-ds-produto="hubsmart"]) .reduced .spin { animation: hubsmart-pulse var(--motion-duration-skeleton) var(--motion-ease-in-out) infinite alternate; }
+:where([data-ds-produto="hubsmart"]) .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+:where([data-ds-produto="hubsmart"]) .topbar {
+  position: sticky; top: 0; z-index: 20; height: var(--size-56); flex: none;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-600);
+  background: var(--color-neutral-bg-surface);
+  border-bottom: var(--border-width-025) solid var(--color-neutral-border); 
+}
+:where([data-ds-produto="hubsmart"]) .topbar__right { display: flex; align-items: center; gap: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .search { position: relative; width: 360px; }
+:where([data-ds-produto="hubsmart"]) .ctrl {
+  display: flex; align-items: center; gap: var(--space-200); width: 100%;
+  height: var(--size-control-md); padding: 0 var(--space-300);
+  background: var(--color-neutral-bg-field); border: var(--border-width-025) solid var(--color-neutral-border-strong); border-radius: var(--radius-control);
+  transition: border-color var(--motion-duration-instant) var(--motion-ease-standard);
+}
+:where([data-ds-produto="hubsmart"]) .ctrl--sm { height: var(--size-control-sm); }
+:where([data-ds-produto="hubsmart"]) .ctrl:hover { border-color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .ctrl:focus-within,
+:where([data-ds-produto="hubsmart"]) .ctrl[aria-expanded="true"] { border-color: var(--color-primary-border-focus); box-shadow: inset 0 0 0 var(--border-width-025) var(--color-primary-border-focus); }
+:where([data-ds-produto="hubsmart"]) .ctrl input:focus-visible { outline: none; }
+:where([data-ds-produto="hubsmart"]) .ctrl input { flex: 1; min-width: 0; border: 0; background: none; height: 100%; padding: 0; }
+:where([data-ds-produto="hubsmart"]) .ctrl input::placeholder { color: var(--color-neutral-text-placeholder); }
+:where([data-ds-produto="hubsmart"]) .search .ctrl { border-color: var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .kbd { flex: none; height: var(--size-20); display: inline-flex; align-items: center; padding: 0 var(--space-100); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-indicator); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .search:focus-within .kbd { display: none; }
+:where([data-ds-produto="hubsmart"]) .pop {
+  position: absolute; top: calc(100% + var(--space-100)); z-index: 30;
+  background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-overlay);
+  padding: var(--space-100);
+}
+:where([data-ds-produto="hubsmart"]) .pop[hidden] { display: none; }
+:where([data-ds-produto="hubsmart"]) .pop__title { padding: var(--space-200) var(--space-300) var(--space-100); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .res { width: 100%; display: flex; align-items: center; gap: var(--space-300); padding: var(--space-200) var(--space-300); border-radius: var(--radius-control); }
+:where([data-ds-produto="hubsmart"]) .res .i { color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) .res[aria-selected="true"],
+:where([data-ds-produto="hubsmart"]) .res:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .res__txt { display: flex; flex-direction: column; min-width: 0; }
+:where([data-ds-produto="hubsmart"]) .pop__empty { padding: var(--space-300); display: flex; flex-direction: column; gap: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .user { display: inline-flex; align-items: center; gap: var(--space-200); height: var(--size-control-sm); padding: 0 var(--space-200) 0 var(--space-050); border-radius: var(--radius-control); }
+:where([data-ds-produto="hubsmart"]) .user:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .user[aria-expanded="true"] { background: var(--color-neutral-bg-surface-selected); }
+:where([data-ds-produto="hubsmart"]) .avatar { width: var(--size-28); height: var(--size-28); border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; background: var(--color-neutral-bg-surface-selected); }
+:where([data-ds-produto="hubsmart"]) .usermenu { right: 0; width: 220px; }
+:where([data-ds-produto="hubsmart"]) .opt { width: 100%; display: flex; align-items: center; gap: var(--space-200); min-height: var(--size-control-sm); padding: var(--space-150) var(--space-300); border-radius: var(--radius-control); }
+:where([data-ds-produto="hubsmart"]) .opt:hover,
+:where([data-ds-produto="hubsmart"]) .opt[data-active="true"] { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .opt[aria-selected="true"] { color: var(--color-primary-text); font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .opt[aria-selected="true"]::after { content: ""; margin-left: auto; width: var(--size-16); height: var(--size-16); background: currentColor; -webkit-mask: var(--check-mask) center / contain no-repeat; mask: var(--check-mask) center / contain no-repeat; }
+:where([data-ds-produto="hubsmart"]) .main { padding: var(--space-800) var(--space-1000) var(--space-1000); display: flex; flex-direction: column; gap: var(--space-600);
+  
+  width: 100%; max-width: calc(var(--layout-content-max-width) + var(--space-1000) * 2); margin: 0 auto; }
+:where([data-ds-produto="hubsmart"]) .main--home { gap: var(--space-1000); }
+:where([data-ds-produto="hubsmart"]) .stack { display: flex; flex-direction: column; }
+:where([data-ds-produto="hubsmart"]) .page-head { display: flex; flex-direction: column; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .crumbs { display: flex; align-items: center; gap: var(--space-100); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .crumbs a { color: inherit; text-decoration: none; }
+:where([data-ds-produto="hubsmart"]) .crumbs a:hover { text-decoration: underline; }
+:where([data-ds-produto="hubsmart"]) .crumbs .i { width: var(--size-16); height: var(--size-16); color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) .crumbs [aria-current] { color: var(--color-neutral-text); }
+:where([data-ds-produto="hubsmart"]) .page-head h1,
+:where([data-ds-produto="hubsmart"]) .page-head p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .section { display: flex; flex-direction: column; gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .section > h2 { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .panel { background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); overflow: clip; }
+:where([data-ds-produto="hubsmart"]) .banner { display: flex; height: 240px; border-radius: var(--radius-surface); overflow: hidden; background: var(--color-neutral-bg-inverse); color: var(--color-neutral-text-inverse); }
+:where([data-ds-produto="hubsmart"]) .banner__body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-200); padding: 0 var(--space-1000); }
+:where([data-ds-produto="hubsmart"]) .banner__body p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .banner__over { letter-spacing: 0.08em; opacity: 0.72; }
+:where([data-ds-produto="hubsmart"]) .banner__text { opacity: 0.8; margin-bottom: var(--space-200) !important; }
+:where([data-ds-produto="hubsmart"]) .banner .btn { align-self: flex-start; }
+:where([data-ds-produto="hubsmart"]) .imgslot { display: flex; align-items: center; justify-content: center; background: var(--color-neutral-bg-subtle); }
+:where([data-ds-produto="hubsmart"]) .imgslot .i { width: var(--size-32); height: var(--size-32); color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) .banner .imgslot { width: 480px; flex: none; background: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .banner .imgslot .i { color: var(--color-neutral-text-inverse); }
+:where([data-ds-produto="hubsmart"]) .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .card { display: flex; flex-direction: column; background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); overflow: hidden; }
+:where([data-ds-produto="hubsmart"]) .card .imgslot { height: 160px; }
+:where([data-ds-produto="hubsmart"]) .card__body { padding: var(--space-500); display: flex; flex-direction: column; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .card__body h3,
+:where([data-ds-produto="hubsmart"]) .card__body p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .link { display: inline-flex; align-items: center; gap: var(--space-050); color: var(--color-primary-text); font-weight: 500; text-decoration: none; }
+:where([data-ds-produto="hubsmart"]) .link .i { width: var(--size-16); height: var(--size-16); color: currentColor; }
+:where([data-ds-produto="hubsmart"]) .link:hover { color: var(--color-primary-interactive-hover); text-decoration: underline; }
+:where([data-ds-produto="hubsmart"]) .shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:where([data-ds-produto="hubsmart"]) .sc { display: flex; align-items: center; gap: var(--space-300); height: var(--size-56); padding: 0 var(--space-500); border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .sc:not(:nth-child(3n+1)) { border-left: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .sc:nth-last-child(-n+3) { border-bottom: 0; }
+:where([data-ds-produto="hubsmart"]) .sc:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .sc span { flex: 1; }
+:where([data-ds-produto="hubsmart"]) .sc .caret { width: var(--size-16); height: var(--size-16); }
+:where([data-ds-produto="hubsmart"]) .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:where([data-ds-produto="hubsmart"]) .kpi { padding: var(--space-600); display: flex; flex-direction: column; gap: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .kpi + .kpi { border-left: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .kpi__value { font-variant-numeric: tabular-nums; }
+:where([data-ds-produto="hubsmart"]) .toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); height: var(--size-56); padding: 0 var(--space-400); border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .toolbar__l,
+:where([data-ds-produto="hubsmart"]) .toolbar__r { display: flex; align-items: center; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .toolbar--sel { background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .toolbar .search-sm { width: 280px; }
+:where([data-ds-produto="hubsmart"]) .sel-sm { position: relative; width: 176px; }
+:where([data-ds-produto="hubsmart"]) table.tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+:where([data-ds-produto="hubsmart"]) .tbl th,
+:where([data-ds-produto="hubsmart"]) .tbl td { height: var(--size-control-md); padding: 0 var(--space-400); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where([data-ds-produto="hubsmart"]) .tbl th { background: var(--color-neutral-bg-subtle); border-bottom: var(--border-width-025) solid var(--color-neutral-border); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .tbl th[aria-sort="ascending"],
+:where([data-ds-produto="hubsmart"]) .tbl th[aria-sort="descending"] { color: var(--color-neutral-text); }
+:where([data-ds-produto="hubsmart"]) .tbl td { border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); background: var(--color-neutral-bg-surface); }
+:where([data-ds-produto="hubsmart"]) .tbl tr:hover td { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .tbl tr.is-selected td { background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+:where([data-ds-produto="hubsmart"]) .tbl .chk { width: 48px; padding-right: 0; }
+:where([data-ds-produto="hubsmart"]) .tbl .act { width: 56px; padding: 0 var(--space-200); text-align: right; }
+:where([data-ds-produto="hubsmart"]) .sortbtn { display: inline-flex; align-items: center; gap: var(--space-100); color: inherit; font-weight: inherit; }
+:where([data-ds-produto="hubsmart"]) .sortbtn .i { width: var(--size-16); height: var(--size-16); color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) [aria-sort="ascending"] .sortbtn .i,
+:where([data-ds-produto="hubsmart"]) [aria-sort="descending"] .sortbtn .i { color: var(--color-neutral-icon); }
+:where([data-ds-produto="hubsmart"]) .num .sortbtn { flex-direction: row-reverse; }
+:where([data-ds-produto="hubsmart"]) .cb { width: var(--size-16); height: var(--size-16); border-radius: var(--radius-indicator); border: var(--border-width-025) solid var(--color-neutral-border-strong); background: var(--color-neutral-bg-field); display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+:where([data-ds-produto="hubsmart"]) .cb .i { width: 14px; height: 14px; color: var(--color-primary-on-interactive); display: none; }
+:where([data-ds-produto="hubsmart"]) .cb[aria-checked="true"],
+:where([data-ds-produto="hubsmart"]) .cb[aria-checked="mixed"] { background: var(--color-primary-interactive); border-color: var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) .cb[aria-checked="true"] .i-check,
+:where([data-ds-produto="hubsmart"]) .cb[aria-checked="mixed"] .i-minus { display: block; }
+:where([data-ds-produto="hubsmart"]) .tag { display: inline-flex; align-items: center; gap: var(--space-100); height: var(--size-24); padding: 0 var(--space-200) 0 var(--space-150); border-radius: var(--radius-indicator); }
+:where([data-ds-produto="hubsmart"]) .tag .i { width: var(--size-16); height: var(--size-16); }
+:where([data-ds-produto="hubsmart"]) .tag--info { background: var(--color-info-bg-surface); color: var(--color-info-text); }
+:where([data-ds-produto="hubsmart"]) .tag--info .i { color: var(--color-info-icon); }
+:where([data-ds-produto="hubsmart"]) .tag--success { background: var(--color-success-bg-surface); color: var(--color-success-text); }
+:where([data-ds-produto="hubsmart"]) .tag--success .i { color: var(--color-success-icon); }
+:where([data-ds-produto="hubsmart"]) .tag--caution { background: var(--color-caution-bg-surface); color: var(--color-caution-text); }
+:where([data-ds-produto="hubsmart"]) .tag--caution .i { color: var(--color-caution-icon); }
+:where([data-ds-produto="hubsmart"]) .tag--critical { background: var(--color-critical-bg-surface); color: var(--color-critical-text); }
+:where([data-ds-produto="hubsmart"]) .tag--critical .i { color: var(--color-critical-icon); }
+:where([data-ds-produto="hubsmart"]) .code { font-family: var(--font-family-mono); }
+:where([data-ds-produto="hubsmart"]) .pager { display: flex; align-items: center; justify-content: space-between; padding: var(--space-200) var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .pager__l,
+:where([data-ds-produto="hubsmart"]) .pager__r { display: flex; align-items: center; gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .pager__r { gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .pg { min-width: var(--size-control-sm); height: var(--size-control-sm); padding: 0 var(--space-200); border-radius: var(--radius-control); display: inline-flex; align-items: center; justify-content: center; }
+:where([data-ds-produto="hubsmart"]) .pg[aria-current="page"] { background: var(--color-primary-surface); color: var(--color-primary-text); font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .pg[disabled] .i { color: var(--color-neutral-icon-disabled); }
+:where([data-ds-produto="hubsmart"]) .empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-200); padding: var(--space-1200) var(--space-400); text-align: center; }
+:where([data-ds-produto="hubsmart"]) .empty h3,
+:where([data-ds-produto="hubsmart"]) .empty p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .empty .i { width: var(--size-32); height: var(--size-32); color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) .empty .btn { margin-top: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .tabs { display: flex; border-bottom: var(--border-width-025) solid var(--color-neutral-border); position: relative; }
+:where([data-ds-produto="hubsmart"]) .tab { height: var(--size-control-md); padding: 0 var(--space-400); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .tab:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .tab[aria-selected="true"] { color: var(--color-neutral-text); font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .tabs__ink { position: absolute; bottom: calc(var(--border-width-025) * -1); height: var(--border-width-050); background: var(--color-primary-interactive); left: 0; width: 0; }
+:where([data-ds-produto="hubsmart"]) .form { display: flex; flex-direction: column; gap: var(--space-500); }
+:where([data-ds-produto="hubsmart"]) .form__head h2,
+:where([data-ds-produto="hubsmart"]) .form__head p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .form__head { display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .form__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-500) var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .form__actions { display: flex; justify-content: flex-end; gap: var(--space-200); padding-top: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .field { position: relative; display: flex; flex-direction: column; gap: var(--space-150); }
+:where([data-ds-produto="hubsmart"]) .field__label { display: flex; gap: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .field__help { display: flex; align-items: flex-start; gap: var(--space-100); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .field__help:empty { display: none; }
+:where([data-ds-produto="hubsmart"]) .field__help .i { width: var(--size-16); height: var(--size-16); color: var(--color-critical-icon); }
+:where([data-ds-produto="hubsmart"]) .field.is-error .ctrl { border-color: var(--color-critical-interactive); box-shadow: inset 0 0 0 var(--border-width-025) var(--color-critical-interactive); }
+:where([data-ds-produto="hubsmart"]) .field.is-error .field__help { color: var(--color-critical-text); }
+:where([data-ds-produto="hubsmart"]) .affix { color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .select { cursor: pointer; justify-content: space-between; text-align: left; }
+:where([data-ds-produto="hubsmart"]) .select .val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-ds-produto="hubsmart"]) .select .val.is-ph { color: var(--color-neutral-text-placeholder); }
+:where([data-ds-produto="hubsmart"]) .select .i { width: var(--size-16); height: var(--size-16); color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) .select[aria-expanded="true"] .i { transform: rotate(180deg); }
+:where([data-ds-produto="hubsmart"]) .listbox { left: 0; right: 0; max-height: 304px; overflow-y: auto; }
+:where([data-ds-produto="hubsmart"]) .page-head__row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .page-head__row > div:first-child { display: flex; flex-direction: column; gap: var(--space-100); min-width: 0; }
+:where([data-ds-produto="hubsmart"]) .actions { display: flex; gap: var(--space-200); position: relative; }
+:where([data-ds-produto="hubsmart"]) .score { display: flex; flex-direction: column; gap: var(--space-100); width: 100%; max-width: 280px; }
+:where([data-ds-produto="hubsmart"]) .score__row { display: flex; justify-content: space-between; align-items: baseline; }
+:where([data-ds-produto="hubsmart"]) .score__track { height: var(--space-100); border-radius: var(--radius-round); background: var(--color-neutral-bg-surface-selected); overflow: hidden; }
+:where([data-ds-produto="hubsmart"]) .score--lg { gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .score--lg .score__track { height: var(--size-8); }
+:where([data-ds-produto="hubsmart"]) .score__fill { height: 100%; border-radius: var(--radius-round); }
+:where([data-ds-produto="hubsmart"]) .score--success .score__lv { color: var(--color-success-text); }
+:where([data-ds-produto="hubsmart"]) .score--success .score__fill { background: var(--color-success-icon); }
+:where([data-ds-produto="hubsmart"]) .score--info .score__lv { color: var(--color-info-text); }
+:where([data-ds-produto="hubsmart"]) .score--info .score__fill { background: var(--color-info-icon); }
+:where([data-ds-produto="hubsmart"]) .score--caution .score__lv { color: var(--color-caution-text); }
+:where([data-ds-produto="hubsmart"]) .score--caution .score__fill { background: var(--color-caution-icon); }
+:where([data-ds-produto="hubsmart"]) .score--critical .score__lv { color: var(--color-critical-text); }
+:where([data-ds-produto="hubsmart"]) .score--critical .score__fill { background: var(--color-critical-icon); }
+:where([data-ds-produto="hubsmart"]) .alert { display: flex; gap: var(--space-300); padding: var(--space-300) var(--space-400); border-radius: var(--radius-surface); }
+:where([data-ds-produto="hubsmart"]) .alert__txt { display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .alert p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .alert--success { background: var(--color-success-bg-surface); }
+:where([data-ds-produto="hubsmart"]) .alert--success .i,
+:where([data-ds-produto="hubsmart"]) .alert--success .alert__t { color: var(--color-success-text); }
+:where([data-ds-produto="hubsmart"]) .alert--success .i { color: var(--color-success-icon); }
+:where([data-ds-produto="hubsmart"]) .alert--info { background: var(--color-info-bg-surface); }
+:where([data-ds-produto="hubsmart"]) .alert--info .alert__t { color: var(--color-info-text); }
+:where([data-ds-produto="hubsmart"]) .alert--info .i { color: var(--color-info-icon); }
+:where([data-ds-produto="hubsmart"]) .alert--warning { background: var(--color-warning-bg-surface); }
+:where([data-ds-produto="hubsmart"]) .alert--warning .alert__t { color: var(--color-warning-text); }
+:where([data-ds-produto="hubsmart"]) .alert--warning .i { color: var(--color-warning-icon); }
+:where([data-ds-produto="hubsmart"]) .alert--critical { background: var(--color-critical-bg-surface); }
+:where([data-ds-produto="hubsmart"]) .alert--critical .alert__t { color: var(--color-critical-text); }
+:where([data-ds-produto="hubsmart"]) .alert--critical .i { color: var(--color-critical-icon); }
+:where([data-ds-produto="hubsmart"]) .kpi__value--sm { font-size: var(--font-size-32); }
+:where([data-ds-produto="hubsmart"]) .ph { display: flex; align-items: center; gap: var(--space-400); padding: var(--space-500) var(--space-600) var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .ph > div { flex: 1; display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .ph h2,
+:where([data-ds-produto="hubsmart"]) .ph p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .legend { display: flex; gap: var(--space-800); padding: 0 var(--space-600); flex-wrap: wrap; }
+:where([data-ds-produto="hubsmart"]) .lg { display: flex; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .lg__dot { width: var(--size-8); height: var(--size-8); border-radius: var(--radius-round); margin-top: var(--space-100); flex: none; }
+:where([data-ds-produto="hubsmart"]) .lg > span:last-child { display: flex; flex-direction: column; }
+:where([data-ds-produto="hubsmart"]) .chart { position: relative; padding: var(--space-400) var(--space-600) var(--space-500); }
+:where([data-ds-produto="hubsmart"]) .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+:where([data-ds-produto="hubsmart"]) .chart text { font-family: var(--font-family-sans); font-size: var(--font-size-12); fill: var(--color-dataviz-label); }
+:where([data-ds-produto="hubsmart"]) .chart .lbl-ret { fill: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .chart-tip { position: absolute; pointer-events: none; display: flex; flex-direction: column; gap: var(--space-100); padding: var(--space-200) var(--space-300); border-radius: var(--radius-control); background: var(--color-neutral-bg-inverse); color: var(--color-neutral-text-inverse); min-width: 220px; }
+:where([data-ds-produto="hubsmart"]) .chart-tip[hidden] { display: none; }
+:where([data-ds-produto="hubsmart"]) .chart-tip__row { display: flex; align-items: center; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .chart-tip__row span:nth-child(2) { flex: 1; }
+:where([data-ds-produto="hubsmart"]) .chart-tip__row b { font-weight: 500; font-variant-numeric: tabular-nums; }
+:where([data-ds-produto="hubsmart"]) .dot { width: var(--size-8); height: var(--size-8); border-radius: var(--radius-round); flex: none; }
+:where([data-ds-produto="hubsmart"]) .scards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .scard { display: flex; flex-direction: column; gap: var(--space-400); padding: var(--space-300) var(--space-500) var(--space-500); background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); }
+:where([data-ds-produto="hubsmart"]) .scard__h { display: flex; align-items: center; gap: var(--space-200); position: relative; }
+:where([data-ds-produto="hubsmart"]) .scard__h h3 { flex: 1; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-ds-produto="hubsmart"]) .tag--neutral { background: var(--color-neutral-bg-surface-selected); color: var(--color-neutral-text); }
+:where([data-ds-produto="hubsmart"]) .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .dl--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-500) var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .di { display: flex; flex-direction: column; gap: var(--space-100); min-width: 0; }
+:where([data-ds-produto="hubsmart"]) .di__l { display: flex; align-items: center; gap: var(--space-100); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .di__v { overflow-wrap: anywhere; }
+:where([data-ds-produto="hubsmart"]) .tipbtn { display: inline-flex; border-radius: var(--radius-round); }
+:where([data-ds-produto="hubsmart"]) .tipbtn .i { width: var(--size-16); height: var(--size-16); color: var(--color-neutral-icon-secondary); }
+:where([data-ds-produto="hubsmart"]) .tooltip { position: fixed; z-index: 80; max-width: 240px; padding: var(--space-150) var(--space-200); border-radius: var(--radius-control); background: var(--color-neutral-bg-inverse); color: var(--color-neutral-text-inverse); pointer-events: none; }
+:where([data-ds-produto="hubsmart"]) .tooltip[hidden] { display: none; }
+:where([data-ds-produto="hubsmart"]) .dgroup { padding: var(--space-500) var(--space-600); display: flex; flex-direction: column; gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .dgroup + .dgroup { border-top: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .dgroup:first-of-type { padding-top: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .dgroup h3 { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .fpsec { display: flex; flex-direction: column; gap: var(--space-500); }
+:where([data-ds-produto="hubsmart"]) .fpsec__h { display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .fpsec__h h2,
+:where([data-ds-produto="hubsmart"]) .fpsec__h p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .ptable { width: 100%; border-collapse: collapse; }
+:where([data-ds-produto="hubsmart"]) .ptable th,
+:where([data-ds-produto="hubsmart"]) .ptable td { height: var(--size-control-md); padding: 0 var(--space-600); text-align: right; border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); font-variant-numeric: tabular-nums; }
+:where([data-ds-produto="hubsmart"]) .ptable th:first-child,
+:where([data-ds-produto="hubsmart"]) .ptable td:first-child { text-align: left; }
+:where([data-ds-produto="hubsmart"]) .ptable th { color: var(--color-neutral-text-secondary); background: var(--color-neutral-bg-subtle); }
+:where([data-ds-produto="hubsmart"]) .rowmenu { right: 0; width: 200px; }
+:where([data-ds-produto="hubsmart"]) .scrim { position: fixed; inset: 0; z-index: 90; background: var(--color-neutral-scrim); display: flex; align-items: center; justify-content: center; }
+:where([data-ds-produto="hubsmart"]) .modal { width: 480px; max-width: calc(100vw - var(--space-800)); background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-overlay); }
+:where([data-ds-produto="hubsmart"]) .modal__h { display: flex; align-items: flex-start; gap: var(--space-400); padding: var(--space-500) var(--space-400) 0 var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .modal__h h2 { flex: 1; margin: 0; }
+:where([data-ds-produto="hubsmart"]) .modal__b { padding: var(--space-200) var(--space-600) var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .modal__b p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .modal__f { display: flex; justify-content: flex-end; gap: var(--space-200); padding: 0 var(--space-600) var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 85; width: 480px; max-width: 100vw; display: flex; flex-direction: column; background: var(--color-neutral-bg-surface); border-left: var(--border-width-025) solid var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .drawer__h { display: flex; align-items: flex-start; gap: var(--space-400); padding: var(--space-500) var(--space-400) var(--space-400) var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .drawer__h > div { flex: 1; display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .drawer__h h2,
+:where([data-ds-produto="hubsmart"]) .drawer__h p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .drawer__b { flex: 1; overflow-y: auto; padding: var(--space-200) var(--space-600) var(--space-600); display: flex; flex-direction: column; gap: var(--space-500); }
+:where([data-ds-produto="hubsmart"]) .drawer__f { display: flex; justify-content: flex-end; gap: var(--space-200); padding: var(--space-400) var(--space-600) var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .sim { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: var(--space-1000); align-items: start; }
+:where([data-ds-produto="hubsmart"]) .sim__params { display: flex; flex-direction: column; gap: var(--space-600); position: sticky; top: calc(var(--size-56) + var(--space-600)); }
+:where([data-ds-produto="hubsmart"]) .sim__params h2,
+:where([data-ds-produto="hubsmart"]) .sim__res h2 { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .sim__res { display: flex; flex-direction: column; gap: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .seg { position: relative; display: flex; gap: var(--space-050); padding: var(--space-050); height: var(--size-control-md); background: var(--color-neutral-bg-subtle); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-control); }
+:where([data-ds-produto="hubsmart"]) .seg__ink { position: absolute; top: var(--space-050); bottom: var(--space-050); left: 0; width: 0; border-radius: var(--radius-indicator); background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border-strong); pointer-events: none; }
+:where([data-ds-produto="hubsmart"]) .seg.has-ink .seg__i[aria-checked="true"] { background: transparent; border-color: transparent; }
+:where([data-ds-produto="hubsmart"]) .seg__i { position: relative; z-index: 1; flex: 1; text-align: center !important; border-radius: var(--radius-indicator); color: var(--color-neutral-text-secondary); border: var(--border-width-025) solid transparent; transition: background-color var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .seg__i:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .seg__i[aria-checked="true"] { background: var(--color-neutral-bg-surface); border-color: var(--color-neutral-border-strong); color: var(--color-neutral-text); font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .sfield { display: flex; flex-direction: column; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .sfield__top { display: flex; align-items: center; gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .sfield__top > div { flex: 1; display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .sfield__num { width: 112px; flex: none; }
+:where([data-ds-produto="hubsmart"]) .sfield__lim { display: flex; justify-content: space-between; color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) input.range { -webkit-appearance: none; appearance: none; width: 100%; height: var(--size-20); background: transparent; margin: 0; cursor: pointer; --p: 50%; }
+:where([data-ds-produto="hubsmart"]) input.range::-webkit-slider-runnable-track { height: var(--space-100); border-radius: var(--radius-round); background: linear-gradient(to right, var(--color-primary-interactive) var(--p), var(--color-neutral-bg-surface-selected) var(--p)); }
+:where([data-ds-produto="hubsmart"]) input.range::-moz-range-track { height: var(--space-100); border-radius: var(--radius-round); background: linear-gradient(to right, var(--color-primary-interactive) var(--p), var(--color-neutral-bg-surface-selected) var(--p)); }
+:where([data-ds-produto="hubsmart"]) input.range::-webkit-slider-thumb { -webkit-appearance: none; width: var(--size-16); height: var(--size-16); margin-top: calc((var(--space-100) - var(--size-16)) / 2); border-radius: var(--radius-round); background: var(--color-neutral-bg-surface); border: var(--border-width-050) solid var(--color-primary-interactive); transition: transform var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) input.range::-moz-range-thumb { width: var(--size-16); height: var(--size-16); border-radius: var(--radius-round); background: var(--color-neutral-bg-surface); border: var(--border-width-050) solid var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) input.range:hover::-webkit-slider-thumb { transform: scale(1.25); }
+:where([data-ds-produto="hubsmart"]) input.range:focus-visible { outline: none; }
+:where([data-ds-produto="hubsmart"]) input.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--space-150) var(--color-primary-focus-ring); }
+:where([data-ds-produto="hubsmart"]) .reduced input.range::-webkit-slider-thumb { transition: none; }
+:where([data-ds-produto="hubsmart"]) .result__cols { display: grid; grid-template-columns: 1fr 1fr; }
+:where([data-ds-produto="hubsmart"]) .result__col { padding: var(--space-500) var(--space-600) var(--space-600); display: flex; flex-direction: column; gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .result__col + .result__col { border-left: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .result__h { display: flex; align-items: center; gap: var(--space-200); height: var(--size-24); }
+:where([data-ds-produto="hubsmart"]) .result__v { font-variant-numeric: tabular-nums; }
+:where([data-ds-produto="hubsmart"]) .tbl tr.is-selected td:first-child b { font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .page-head__row .tag { flex: none; }
+:where([data-ds-produto="hubsmart"]) .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .pcard { display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-500); background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); text-align: left; transition: background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) button.pcard:hover { background: var(--color-neutral-bg-surface-hover); border-color: var(--color-neutral-border-strong); }
+:where([data-ds-produto="hubsmart"]) .pcard__ic { width: var(--size-32); height: var(--size-32); border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .pcard__ic .i { color: var(--color-primary-text); }
+:where([data-ds-produto="hubsmart"]) .pcard__top { display: flex; align-items: center; gap: var(--space-200); flex-wrap: wrap; }
+:where([data-ds-produto="hubsmart"]) .pcard p,
+:where([data-ds-produto="hubsmart"]) .pcard h3 { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .pcard.is-soon { background: var(--color-neutral-bg-subtle); border-color: var(--color-neutral-border-subtle); cursor: default; }
+:where([data-ds-produto="hubsmart"]) .pcard.is-soon .pcard__ic { background: var(--color-neutral-bg-surface-selected); }
+:where([data-ds-produto="hubsmart"]) .pcard.is-soon .pcard__ic .i,
+:where([data-ds-produto="hubsmart"]) .pcard.is-soon h3,
+:where([data-ds-produto="hubsmart"]) .pcard.is-soon p { color: var(--color-neutral-text-disabled); }
+:where([data-ds-produto="hubsmart"]) .tag--primary { background: var(--color-primary-surface); color: var(--color-primary-text); }
+:where([data-ds-produto="hubsmart"]) .vs { display: grid; grid-template-columns: 1fr 1fr; }
+:where([data-ds-produto="hubsmart"]) .vs > div { padding: var(--space-500) var(--space-600); display: flex; flex-direction: column; gap: var(--space-100); align-items: flex-start; }
+:where([data-ds-produto="hubsmart"]) .vs > div + div { border-left: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .vs h2,
+:where([data-ds-produto="hubsmart"]) .vs p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .stepper { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+:where([data-ds-produto="hubsmart"]) .step { display: flex; gap: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .step__mk { display: flex; flex-direction: column; align-items: center; flex: none; }
+:where([data-ds-produto="hubsmart"]) .step__c { width: var(--size-24); height: var(--size-24); border-radius: var(--radius-round); display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border-strong); color: var(--color-neutral-text-secondary); transition: background-color var(--motion-duration-moderate) var(--motion-ease-standard), border-color var(--motion-duration-moderate) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .step__ln { width: var(--border-width-050); flex: 1; min-height: var(--space-400); background: var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .step:last-child .step__ln { display: none; }
+:where([data-ds-produto="hubsmart"]) .step__tx { display: flex; flex-direction: column; gap: var(--space-050); padding: var(--space-050) 0 var(--space-400); min-width: 0; color: var(--color-neutral-text-secondary); text-align: left; }
+:where([data-ds-produto="hubsmart"]) .step--done .step__c { background: var(--color-primary-interactive); border-color: var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) .step--done .step__c .i { width: var(--size-16); height: var(--size-16); color: var(--color-primary-on-interactive); }
+:where([data-ds-produto="hubsmart"]) .step--done .step__ln { background: var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) .step--done .step__tx,
+:where([data-ds-produto="hubsmart"]) .step--current .step__tx { color: var(--color-neutral-text); }
+:where([data-ds-produto="hubsmart"]) .step--current .step__c { border: var(--border-width-050) solid var(--color-primary-interactive); color: var(--color-primary-text); }
+:where([data-ds-produto="hubsmart"]) .step--current .step__tx > span:first-child { font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .step--upcoming .step__tx { color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .step--ghost .step__c { border-style: dashed; }
+:where([data-ds-produto="hubsmart"]) button.step__tx { border-radius: var(--radius-control); }
+:where([data-ds-produto="hubsmart"]) button.step__tx:not([disabled]):hover > span:first-child { text-decoration: underline; }
+:where([data-ds-produto="hubsmart"]) button.step__tx[disabled] { cursor: default; }
+:where([data-ds-produto="hubsmart"]) .step__d { color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .prog { display: flex; flex-direction: column; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .prog__top { display: flex; gap: var(--space-200); align-items: baseline; }
+:where([data-ds-produto="hubsmart"]) .prog__track { height: var(--space-100); border-radius: var(--radius-round); background: var(--color-neutral-bg-surface-selected); overflow: hidden; }
+:where([data-ds-produto="hubsmart"]) .prog__fill { height: 100%; border-radius: var(--radius-round); background: var(--color-primary-interactive); transition: width var(--motion-duration-moderate) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .reduced .prog__fill { transition: none; }
+:where([data-ds-produto="hubsmart"]) .wiz { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-1000); align-items: start; }
+:where([data-ds-produto="hubsmart"]) .wiz__side { position: sticky; top: calc(var(--size-56) + var(--space-600)); display: flex; flex-direction: column; gap: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .wiz__res { display: flex; flex-direction: column; gap: var(--space-300); padding-top: var(--space-500); border-top: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .wiz__main { display: flex; flex-direction: column; gap: var(--space-600); min-width: 0; }
+:where([data-ds-produto="hubsmart"]) .wiz__body { display: flex; flex-direction: column; gap: var(--space-600); padding-bottom: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .wiz__body h2,
+:where([data-ds-produto="hubsmart"]) .wiz__body h3,
+:where([data-ds-produto="hubsmart"]) .wiz__body h4,
+:where([data-ds-produto="hubsmart"]) .wiz__body p { margin: 0; }
+:where([data-ds-produto="hubsmart"]) .wsec { display: flex; flex-direction: column; gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .wsec__h { display: flex; flex-direction: column; gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-500) var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .fgrid .s2 { grid-column: span 2; }
+:where([data-ds-produto="hubsmart"]) .fgrid .s3 { grid-column: 1 / -1; }
+:where([data-ds-produto="hubsmart"]) .actionbar { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: var(--space-400); padding: var(--space-400) var(--space-600); margin: 0 calc(var(--space-600) * -1); background: var(--color-neutral-bg-surface); border-top: var(--border-width-025) solid var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .actionbar__msg { display: flex; align-items: center; gap: var(--space-100); color: var(--color-critical-text); }
+:where([data-ds-produto="hubsmart"]) .actionbar__msg .i { width: var(--size-16); height: var(--size-16); color: var(--color-critical-icon); }
+:where([data-ds-produto="hubsmart"]) .actionbar__btns { display: flex; gap: var(--space-200); margin-left: auto; }
+:where([data-ds-produto="hubsmart"]) button.actionbar__msg { text-align: left; border-radius: var(--radius-control); }
+:where([data-ds-produto="hubsmart"]) button.actionbar__msg:hover span { text-decoration: underline; }
+:where([data-ds-produto="hubsmart"]) .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .choice { display: flex; gap: var(--space-300); align-items: flex-start; padding: var(--space-400); background: var(--color-neutral-bg-surface); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); text-align: left; transition: background-color var(--motion-duration-fast) var(--motion-ease-standard), border-color var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .choice:hover { background: var(--color-neutral-bg-surface-hover); border-color: var(--color-neutral-border-strong); }
+:where([data-ds-produto="hubsmart"]) .choice[aria-checked="true"] { background: var(--color-primary-surface); border-color: var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) .choices.is-error .choice:not([aria-checked="true"]) { border-color: var(--color-critical-interactive); }
+:where([data-ds-produto="hubsmart"]) .choice__tx { display: flex; flex-direction: column; gap: var(--space-100); min-width: 0; align-items: flex-start; }
+:where([data-ds-produto="hubsmart"]) .choice__tags { display: flex; flex-wrap: wrap; gap: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .choice .tag .i { width: var(--size-16); height: var(--size-16); }
+:where([data-ds-produto="hubsmart"]) .choice .tag { height: auto; min-height: var(--size-24); padding-top: var(--space-050); padding-bottom: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .saved { display: inline-flex; align-items: center; gap: var(--space-100); flex: none; }
+:where([data-ds-produto="hubsmart"]) .saved .i { color: var(--color-success-icon); }
+:where([data-ds-produto="hubsmart"]) .filterrow { display: flex; gap: var(--space-400); align-items: center; }
+:where([data-ds-produto="hubsmart"]) .filterrow > .ctrl { flex: 1; }
+:where([data-ds-produto="hubsmart"]) .segf { flex: none; width: auto; }
+:where([data-ds-produto="hubsmart"]) .segf .seg__i { flex: none; padding: 0 var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .sent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-1000); }
+:where([data-ds-produto="hubsmart"]) .radios { display: flex; flex-wrap: wrap; gap: var(--space-200) var(--space-600); min-height: var(--size-control-md); align-items: center; }
+:where([data-ds-produto="hubsmart"]) .radio { display: inline-flex; align-items: center; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .radio__c,
+:where([data-ds-produto="hubsmart"]) .choice .radio__c { width: var(--size-16); height: var(--size-16); flex: none; border-radius: var(--radius-round); border: var(--border-width-025) solid var(--color-neutral-border-strong); background: var(--color-neutral-bg-field); display: inline-flex; align-items: center; justify-content: center; }
+:where([data-ds-produto="hubsmart"]) .choice .radio__c { margin-top: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .radio__c::after { content: ""; width: var(--size-8); height: var(--size-8); border-radius: var(--radius-round); background: var(--color-primary-interactive); transform: scale(0); transition: transform var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) [aria-checked="true"] > .radio__c { border-color: var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) [aria-checked="true"] > .radio__c::after { transform: scale(1); }
+:where([data-ds-produto="hubsmart"]) .radio[aria-disabled="true"] { color: var(--color-neutral-text-disabled); cursor: default; }
+:where([data-ds-produto="hubsmart"]) .field.is-error .radio__c { border-color: var(--color-critical-interactive); }
+:where([data-ds-produto="hubsmart"]) .ctrl.is-ro { background: var(--color-neutral-bg-subtle); border-color: var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .ctrl.is-ro:hover { border-color: var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .ctrl .ib { margin-right: calc(var(--space-200) * -1); width: var(--size-28); height: var(--size-28); }
+:where([data-ds-produto="hubsmart"]) .plist { max-height: 392px; overflow-y: auto; }
+:where([data-ds-produto="hubsmart"]) .person { width: 100%; display: flex; align-items: center; gap: var(--space-300); min-height: var(--size-56); padding: var(--space-200) var(--space-400); border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .person:last-child { border-bottom: 0; }
+:where([data-ds-produto="hubsmart"]) .person:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .person__tx { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+:where([data-ds-produto="hubsmart"]) .picked { display: flex; align-items: center; gap: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .picked > div { flex: 1; display: flex; flex-direction: column; }
+:where([data-ds-produto="hubsmart"]) .acc { border-bottom: var(--border-width-025) solid var(--color-neutral-border); }
+:where([data-ds-produto="hubsmart"]) .acc__h { width: 100%; height: var(--size-48); display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .acc__h .i { width: var(--size-16); height: var(--size-16); color: var(--color-neutral-icon-secondary); transition: transform var(--motion-duration-moderate) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .acc__h[aria-expanded="true"] .i { transform: rotate(180deg); }
+:where([data-ds-produto="hubsmart"]) .acc__b { display: flex; flex-direction: column; gap: var(--space-500); padding-bottom: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .tbl tr.is-pick td { cursor: pointer; }
+:where([data-ds-produto="hubsmart"]) .tbl tr.is-on td { background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .tbl td.wrap { white-space: normal; }
+:where([data-ds-produto="hubsmart"]) .tbl tr.alloc td { background: var(--color-neutral-bg-surface); height: auto; padding-top: var(--space-400); padding-bottom: var(--space-500); white-space: normal; overflow: visible; }
+:where([data-ds-produto="hubsmart"]) .tbl .rad { width: 48px; padding-right: 0; }
+:where([data-ds-produto="hubsmart"]) .alloc__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-400); align-items: end; }
+:where([data-ds-produto="hubsmart"]) .checks { display: flex; flex-direction: column; gap: var(--space-100); margin-top: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .chk-line { display: flex; align-items: center; gap: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .chk-line .i { width: var(--size-16); height: var(--size-16); }
+:where([data-ds-produto="hubsmart"]) .chk-line.is-ok { color: var(--color-success-text); }
+:where([data-ds-produto="hubsmart"]) .chk-line.is-ok .i { color: var(--color-success-icon); }
+:where([data-ds-produto="hubsmart"]) .chk-line.is-err { color: var(--color-critical-text); }
+:where([data-ds-produto="hubsmart"]) .chk-line.is-err .i { color: var(--color-critical-icon); }
+:where([data-ds-produto="hubsmart"]) .cob__b { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-400); padding: 0 var(--space-400) var(--space-500) calc(var(--space-400) * 2 + var(--size-16)); }
+:where([data-ds-produto="hubsmart"]) .cob__opt { display: flex; gap: var(--space-300); align-items: flex-start; padding: var(--space-400); border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); text-align: left; }
+:where([data-ds-produto="hubsmart"]) .cob__opt[aria-checked="true"] { border-color: var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) .cob__opt .field { flex: 1; }
+:where([data-ds-produto="hubsmart"]) .cobrow { width: 100%; display: flex; align-items: center; gap: var(--space-400); min-height: var(--size-control-md); padding: 0 var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .cobrow:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .cobrow > span:nth-child(2) { flex: 1; }
+:where([data-ds-produto="hubsmart"]) .cob + .cob { border-top: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .cob.is-on { background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .cob__head { display: flex; justify-content: space-between; padding: 0 var(--space-400); height: var(--size-control-md); align-items: center; background: var(--color-neutral-bg-subtle); border-bottom: var(--border-width-025) solid var(--color-neutral-border); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .sumline { display: flex; align-items: center; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .rev { display: flex; flex-direction: column; gap: var(--space-400); padding-bottom: var(--space-600); border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .rev:last-child { border-bottom: 0; }
+:where([data-ds-produto="hubsmart"]) .rev__h { display: flex; align-items: center; justify-content: space-between; }
+:where([data-ds-produto="hubsmart"]) .tbl tr.is-new td { animation: hubsmart-rownew var(--motion-duration-emphasis) var(--motion-ease-standard) 2 alternate; }
+@keyframes hubsmart-rownew { to { background: var(--color-primary-surface); } }
+:where([data-ds-produto="hubsmart"]) .reduced .tbl tr.is-new td { animation: none; background: var(--color-primary-surface); }
+:where([data-ds-produto="hubsmart"]) .tbl .act2 { width: 96px; padding: 0 var(--space-200); text-align: right; white-space: nowrap; }
+@media (max-width: 1279px) {
+:where([data-ds-produto="hubsmart"]) .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where([data-ds-produto="hubsmart"]) .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where([data-ds-produto="hubsmart"]) .wiz { grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-600); }
+:where([data-ds-produto="hubsmart"]) .alloc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+:where([data-ds-produto="hubsmart"]) .sk { display: block; background: var(--color-neutral-skeleton); border-radius: var(--radius-indicator); animation: hubsmart-pulse var(--motion-duration-skeleton) var(--motion-ease-in-out) infinite alternate; }
+@keyframes hubsmart-pulse { to { background: var(--color-neutral-skeleton-highlight); } }
+:where([data-ds-produto="hubsmart"]) .sk-row { display: flex; gap: var(--space-600); align-items: center; height: var(--size-control-md); padding: 0 var(--space-400); border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .toasts { position: fixed; left: 50%; bottom: var(--space-600); transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .toast { display: flex; align-items: center; gap: var(--space-400); max-width: 560px; padding: var(--space-300) var(--space-400); border-radius: var(--radius-control); background: var(--color-neutral-bg-inverse); color: var(--color-neutral-text-inverse); }
+:where([data-ds-produto="hubsmart"]) .toast .i { color: currentColor; }
+:where([data-ds-produto="hubsmart"]) .toast button { color: inherit; font-weight: 500; text-decoration: underline; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+:where([data-ds-produto="hubsmart"]) .spin { animation: hubsmart-pulse var(--motion-duration-skeleton) var(--motion-ease-in-out) infinite alternate; }
+:where([data-ds-produto="hubsmart"]) .prog__fill,
+:where([data-ds-produto="hubsmart"]) input.range::-webkit-slider-thumb { transition: none; }
+:where([data-ds-produto="hubsmart"]) .tbl tr.is-new td { animation: none; background: var(--color-primary-surface); }
+}
+:where(:where([data-ds-produto="hubsmart"])) textarea { font: inherit; color: inherit; }
+:where([data-ds-produto="hubsmart"]) .msec { padding: var(--space-300) var(--space-300) var(--space-100); color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .menu.is-collapsed .msec { height: var(--border-width-025); padding: 0; margin: var(--space-200) 0; overflow: hidden; color: transparent; background: var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled,
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled:hover,
+:where([data-ds-produto="hubsmart"]) .select[disabled],
+:where([data-ds-produto="hubsmart"]) .select[disabled]:hover {
+  background: var(--color-neutral-bg-disabled); border-color: var(--color-neutral-border-subtle); color: var(--color-neutral-text-disabled); box-shadow: none; cursor: not-allowed;
+}
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled .i,
+:where([data-ds-produto="hubsmart"]) .select[disabled] .i { color: var(--color-neutral-icon-disabled); }
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled .affix,
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled input::placeholder,
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled textarea::placeholder,
+:where([data-ds-produto="hubsmart"]) .select[disabled] .val.is-ph { color: var(--color-neutral-text-disabled); }
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled input,
+:where([data-ds-produto="hubsmart"]) .ctrl.is-disabled textarea { cursor: not-allowed; }
+:where([data-ds-produto="hubsmart"]) .field.is-disabled .field__label,
+:where([data-ds-produto="hubsmart"]) .field.is-disabled .field__label .muted,
+:where([data-ds-produto="hubsmart"]) .field.is-disabled .field__help,
+:where([data-ds-produto="hubsmart"]) .field.is-disabled .field__count { color: var(--color-neutral-text-disabled); }
+:where([data-ds-produto="hubsmart"]) .ctrl--area { height: auto; align-items: stretch; padding: var(--space-200) var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .ctrl--area textarea { flex: 1; min-width: 0; border: 0; background: none; padding: 0; resize: vertical; min-height: calc(var(--line-height-20) * 3); max-height: calc(var(--line-height-20) * 8); }
+:where([data-ds-produto="hubsmart"]) .ctrl textarea:focus-visible { outline: none; }
+:where([data-ds-produto="hubsmart"]) .ctrl textarea::placeholder { color: var(--color-neutral-text-placeholder); }
+:where([data-ds-produto="hubsmart"]) .field__foot { display: flex; align-items: flex-start; gap: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .field__foot .field__help { flex: 1; }
+:where([data-ds-produto="hubsmart"]) .field__count { margin-left: auto; flex: none; color: var(--color-neutral-text-secondary); font-variant-numeric: tabular-nums; }
+:where([data-ds-produto="hubsmart"]) .field.is-error .field__count { color: var(--color-critical-text); }
+:where([data-ds-produto="hubsmart"]) .date-sep { flex: none; color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .ctrl--date input { font-variant-numeric: tabular-nums; }
+:where([data-ds-produto="hubsmart"]) .ctrl--range input { flex: none; width: 11ch; }
+:where([data-ds-produto="hubsmart"]) .ctrl--range .ib { margin-left: auto; }
+:where([data-ds-produto="hubsmart"]) .cal { width: max-content; padding: var(--space-300); display: flex; flex-direction: column; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .cal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .cal__grid { display: grid; grid-template-columns: repeat(7, var(--size-32)); row-gap: var(--space-050); }
+:where([data-ds-produto="hubsmart"]) .cal__wd { height: var(--size-32); display: inline-flex; align-items: center; justify-content: center; color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .cday { position: relative; width: var(--size-32); height: var(--size-32); display: inline-flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius-control); font-variant-numeric: tabular-nums; transition: background-color var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .cday:hover { background: var(--color-neutral-bg-surface-hover); }
+:where([data-ds-produto="hubsmart"]) .cday.is-out { color: var(--color-neutral-text-placeholder); }
+:where([data-ds-produto="hubsmart"]) .cday.is-today { color: var(--color-primary-text); font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .cday.is-today::after { content: ""; position: absolute; bottom: var(--space-050); width: var(--space-050); height: var(--space-050); border-radius: var(--radius-round); background: currentColor; }
+:where([data-ds-produto="hubsmart"]) .cday.is-range { background: var(--color-primary-surface); border-radius: 0; }
+:where([data-ds-produto="hubsmart"]) .cday[aria-selected="true"] { background: var(--color-primary-interactive); color: var(--color-primary-on-interactive); font-weight: 500; }
+:where([data-ds-produto="hubsmart"]) .cday.is-start { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+:where([data-ds-produto="hubsmart"]) .cday.is-end { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+:where([data-ds-produto="hubsmart"]) .cday[disabled] { color: var(--color-neutral-text-disabled); background: none; cursor: not-allowed; }
+:where([data-ds-produto="hubsmart"]) .cal__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-400); padding-top: var(--space-200); border-top: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .cal__acts { display: flex; gap: var(--space-200); }
+:where([data-ds-produto="hubsmart"]) .cal--range { padding: 0; gap: 0; }
+:where([data-ds-produto="hubsmart"]) .cal__body { display: flex; }
+:where([data-ds-produto="hubsmart"]) .cal__side { display: flex; flex-direction: column; gap: var(--space-050); width: 200px; padding: var(--space-300); border-right: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .cal__main { display: flex; flex-direction: column; gap: var(--space-200); padding: var(--space-300); }
+:where([data-ds-produto="hubsmart"]) .cal--range .cal__foot { padding: var(--space-300) var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .check { display: inline-flex; align-items: flex-start; gap: var(--space-200); text-align: left; }
+:where([data-ds-produto="hubsmart"]) .check > .cb,
+:where([data-ds-produto="hubsmart"]) .check > .radio__c { margin-top: var(--space-025); flex: none; }
+:where([data-ds-produto="hubsmart"]) .check__tx { display: flex; flex-direction: column; gap: var(--space-025); min-width: 0; }
+:where([data-ds-produto="hubsmart"]) .check.is-error .cb,
+:where([data-ds-produto="hubsmart"]) .check.is-error .radio__c { border-color: var(--color-critical-interactive); }
+:where([data-ds-produto="hubsmart"]) .check[aria-disabled="true"] { color: var(--color-neutral-text-disabled); cursor: not-allowed; }
+:where([data-ds-produto="hubsmart"]) .check[aria-disabled="true"] .muted { color: var(--color-neutral-text-disabled); }
+:where([data-ds-produto="hubsmart"]) .check[aria-disabled="true"] .cb,
+:where([data-ds-produto="hubsmart"]) .check[aria-disabled="true"] .radio__c { background: var(--color-neutral-bg-disabled); border-color: var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .check[aria-disabled="true"] .cb[aria-checked="true"],
+:where([data-ds-produto="hubsmart"]) .check[aria-disabled="true"] .cb[aria-checked="mixed"] { background: var(--color-neutral-icon-disabled); }
+:where([data-ds-produto="hubsmart"]) .checklist { display: flex; flex-direction: column; gap: var(--space-400); }
+:where([data-ds-produto="hubsmart"]) .toggle { display: inline-flex; align-items: flex-start; gap: var(--space-200); text-align: left; }
+:where([data-ds-produto="hubsmart"]) .toggle__t { position: relative; flex: none; width: var(--size-32); height: var(--size-20); border-radius: var(--radius-round); background: var(--color-neutral-border-strong); transition: background-color var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .toggle__t::after { content: ""; position: absolute; top: var(--space-025); left: var(--space-025); width: var(--size-16); height: var(--size-16); border-radius: var(--radius-round); background: var(--color-primary-on-interactive); transition: transform var(--motion-duration-fast) var(--motion-ease-standard); }
+:where([data-ds-produto="hubsmart"]) .toggle[aria-checked="true"] .toggle__t { background: var(--color-primary-interactive); }
+:where([data-ds-produto="hubsmart"]) .toggle[aria-checked="true"] .toggle__t::after { transform: translateX(calc(var(--size-32) - var(--size-16) - var(--space-025) * 2)); }
+:where([data-ds-produto="hubsmart"]) .toggle:hover .toggle__t { background: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .toggle[aria-checked="true"]:hover .toggle__t { background: var(--color-primary-interactive-hover); }
+:where([data-ds-produto="hubsmart"]) .toggle[disabled],
+:where([data-ds-produto="hubsmart"]) .toggle[aria-disabled="true"] { color: var(--color-neutral-text-disabled); cursor: not-allowed; }
+:where([data-ds-produto="hubsmart"]) .toggle[disabled] .muted,
+:where([data-ds-produto="hubsmart"]) .toggle[aria-disabled="true"] .muted { color: var(--color-neutral-text-disabled); }
+:where([data-ds-produto="hubsmart"]) .toggle[disabled] .toggle__t,
+:where([data-ds-produto="hubsmart"]) .toggle[aria-disabled="true"] .toggle__t { background: var(--color-neutral-bg-disabled); }
+:where([data-ds-produto="hubsmart"]) .toggle[disabled] .toggle__t::after,
+:where([data-ds-produto="hubsmart"]) .toggle[aria-disabled="true"] .toggle__t::after { background: var(--color-neutral-icon-disabled); }
+:where([data-ds-produto="hubsmart"]) .pf { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-200); padding: var(--space-400) var(--space-600); border-top: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .pf__msg { margin-right: auto; color: var(--color-neutral-text-secondary); }
+:where([data-ds-produto="hubsmart"]) .tab { display: inline-flex; align-items: center; gap: var(--space-100); }
+:where([data-ds-produto="hubsmart"]) .tab[disabled],
+:where([data-ds-produto="hubsmart"]) .tab[aria-disabled="true"] { color: var(--color-neutral-text-disabled); background: none; cursor: not-allowed; }
+:where([data-ds-produto="hubsmart"]) .tab[disabled] .count,
+:where([data-ds-produto="hubsmart"]) .tab[aria-disabled="true"] .count { color: var(--color-neutral-text-disabled); }
+:where([data-ds-produto="hubsmart"]) .link--inline { display: inline; font-weight: inherit; text-decoration: underline; text-underline-offset: var(--space-025); }
+:where([data-ds-produto="hubsmart"]) .link[aria-disabled="true"] { color: var(--color-neutral-text-disabled); text-decoration: none; pointer-events: none; }
+:where([data-ds-produto="hubsmart"]) .tbl--compact th,
+:where([data-ds-produto="hubsmart"]) .tbl--compact td { height: var(--size-control-sm); }
+:where([data-ds-produto="hubsmart"]) .listbox__search { position: sticky; top: calc(var(--space-100) * -1); z-index: 1; margin: calc(var(--space-100) * -1) calc(var(--space-100) * -1) var(--space-100); padding: var(--space-100); background: var(--color-neutral-bg-surface); border-bottom: var(--border-width-025) solid var(--color-neutral-border-subtle); }
+:where([data-ds-produto="hubsmart"]) .opt[disabled],
+:where([data-ds-produto="hubsmart"]) .opt[aria-disabled="true"] { color: var(--color-neutral-text-disabled); background: none; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+:where([data-ds-produto="hubsmart"]) .toggle__t,
+:where([data-ds-produto="hubsmart"]) .toggle__t::after,
+:where([data-ds-produto="hubsmart"]) .cday { transition: none; }
+}
+:where([data-ds-produto="hubsmart"]).canvas .shell { display: flex; align-items: stretch; border: var(--border-width-025) solid var(--color-neutral-border); border-radius: var(--radius-surface); overflow: hidden; }
+:where([data-ds-produto="hubsmart"]).canvas .shell .main { padding: var(--space-800) var(--space-1000); }
+:where([data-ds-produto="hubsmart"]).canvas .menu { position: static; height: auto; min-height: calc(var(--size-56) * 8); }
+:where([data-ds-produto="hubsmart"]).canvas .topbar,
+:where([data-ds-produto="hubsmart"]).canvas .sim__params,
+:where([data-ds-produto="hubsmart"]).canvas .wiz__side { position: static; }
+:where([data-ds-produto="hubsmart"]).canvas .pop { position: static; }
+:where([data-ds-produto="hubsmart"]).canvas .tooltip { position: static; display: inline-block; }
+:where([data-ds-produto="hubsmart"]).canvas .chart-tip { top: var(--space-800); right: var(--space-1000); }
+:where([data-ds-produto="hubsmart"]).canvas .scrim { position: relative; inset: auto; z-index: auto; padding: var(--space-1000) var(--space-600); }
+:where([data-ds-produto="hubsmart"]).canvas .drawer { position: relative; inset: auto; z-index: auto; height: auto; }
+:where([data-ds-produto="hubsmart"]).canvas .toasts { position: static; transform: none; align-items: flex-start; }
+:where([data-ds-produto="hubsmart"]).canvas .actionbar { position: static; margin: 0; }
+:where([data-ds-produto="hubsmart"]).canvas .tabs__ink { display: none; }
+:where([data-ds-produto="hubsmart"]).canvas .tab[aria-selected="true"] { background: linear-gradient(var(--color-primary-interactive), var(--color-primary-interactive)) bottom / 100% var(--border-width-050) no-repeat; }
+:where([data-ds-produto="hubsmart"]).canvas .ctrl.is-focus { border-color: var(--color-primary-border-focus); box-shadow: inset 0 0 0 var(--border-width-025) var(--color-primary-border-focus); }
+:where([data-ds-produto="hubsmart"]).canvas .demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-300); }
+:where([data-ds-produto="hubsmart"]).canvas .demo-row--top { align-items: flex-start; gap: var(--space-800); }
+:where([data-ds-produto="hubsmart"]).canvas .demo-col { display: flex; flex-direction: column; gap: var(--space-500); }
+:where([data-ds-produto="hubsmart"]).canvas .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-500) var(--space-400); }
