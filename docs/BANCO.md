@@ -6,7 +6,7 @@ Dados iniciais, gerados por `npm run db:seed-sql` a partir dos mesmos dados de e
 - `supabase/homologacao/01_dados_homologacao.sql`: configuração + 1 amostra de cada.
 - `supabase/producao/01_configuracao.sql`: só a configuração do PRD.
 
-Migrações: `20261209000000_init.sql` (esquema) e `20261210000000_tags_palestras.sql` (tags da palestra). Passo a passo dos ambientes em `DEPLOY.md`.
+Migrações: `20261209000000_init.sql` (esquema), `20261210000000_tags_palestras.sql` (tags da palestra) e `20261210190000_permissoes_api.sql` (GRANTs explícitos para a API: desde 30/05/2026 o Supabase não expõe mais tabelas novas automaticamente). Passo a passo dos ambientes em `DEPLOY.md`.
 
 ## 1. O que foi avaliado e o que mudou
 

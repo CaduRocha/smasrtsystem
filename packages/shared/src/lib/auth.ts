@@ -24,7 +24,11 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   }
   const sb = getSupabase();
   const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-  if (error) return { ok: false, error: /rate|too many/i.test(error.message) ? "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo." : generic };
+  if (error) {
+    if (/rate|too many/i.test(error.message)) return { ok: false, error: "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo." };
+    if (/not confirmed/i.test(error.message)) return { ok: false, error: "Seu e-mail ainda não foi confirmado. Use o link do e-mail de convite ou peça ao administrador para confirmar seu acesso." };
+    return { ok: false, error: generic };
+  }
   const me = await currentUser();
   if (!me || me.status !== "ativo") {
     await sb.auth.signOut();

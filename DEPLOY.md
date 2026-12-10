@@ -99,11 +99,13 @@ Passo a passo no [README](README.md#parte-1-criar-o-banco-uma-vez), seção "Ban
 
 | Arquivo | Para quê |
 |---|---|
-| `supabase/migrations/*.sql` | Esquema: tabelas, regras de acesso (RLS), funções e pastas de arquivos. Aplicado com `npx supabase db push`. |
+| `supabase/migrations/*.sql` | Esquema: tabelas, regras de acesso (RLS), funções e pastas de arquivos. Aplicado com `npx supabase db push --linked`. |
 | `supabase/producao/01_configuracao.sql` | Configuração do evento, sem dados de exemplo. Rode uma vez no *SQL Editor*. |
 | `supabase/seed.sql` | Só para o banco local (modo 3): dados de exemplo e login de demonstração. |
 
 ### B3. Dois projetos na Vercel
+
+> **Sem domínio ainda?** Publique primeiro nos endereços `.vercel.app`, com `NEXT_PUBLIC_APP_ENV=homologacao`, e troque para o domínio depois. O passo a passo está no README, em [Plano de ambientes por fase](README.md#plano-de-ambientes-por-fase).
 
 1. Em https://vercel.com, vá em *Add New › Project* e importe o repositório `smartsummit` **duas vezes**:
 
@@ -161,7 +163,7 @@ Teste com cuidado: o que você cadastrar aparece no site. Apague os testes depoi
 - **Código:** o `git push` na `main` publica sozinho. Se der problema, abra *Deployments* na Vercel, escolha a versão anterior e use **⋯ › Promote to Production**.
 - **Banco:** veja a [parte 2 do README](README.md#parte-2-mudanças-no-banco). O resumo:
   1. Baixe o backup em *Database › Backups*.
-  2. Rode `npx supabase db push`.
+  2. Rode `npx supabase db push --linked`.
   3. Depois envie o código.
 - **Backup:** o plano Pro faz um backup por dia e guarda por 7 dias, em *Database › Backups*. Com Docker instalado, também dá para fazer pelo terminal: `npx supabase db dump --data-only -f dados-AAAA-MM-DD.sql`.
 - **Automático (opcional):** o arquivo `.github/workflows/supabase-migrations.yml` roda o `db push` sozinho quando uma migração nova chega na `main`. Para ligar:
@@ -199,9 +201,9 @@ Para quando vocês quiserem testar num ambiente separado antes de publicar. Fica
 5. **Migrações:** aplique primeiro em homologação, teste e só depois em produção. Antes de cada `db push`, confira em qual banco o CLI está ligado:
    ```bash
    npx supabase link --project-ref <ID-hml>    # testa
-   npx supabase db push
+   npx supabase db push --linked
    npx supabase link --project-ref <ID-prod>   # publica
-   npx supabase db push
+   npx supabase db push --linked
    ```
    O workflow do GitHub já aplica a `develop` em homologação, se você criar no GitHub o ambiente `homologacao` com os segredos do projeto `smartsummit-hml`.
 

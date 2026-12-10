@@ -14,8 +14,8 @@
     "db:seed-sql": "node scripts/gen-seed-sql.mjs",
     "db:start": "npx supabase start",
     "db:reset": "npx supabase db reset",
-    "db:push": "npx supabase db push",
-    "db:status": "npx supabase migration list"
+    "db:push": "npx supabase db push --linked",
+    "db:status": "npx supabase migration list --linked"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

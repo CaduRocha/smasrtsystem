@@ -16,4 +16,5 @@ additional_redirect_urls = ["http://localhost:3001/login"]
 enable_signup = false
 
 [auth.email]
-enable_signup = false
+# login por e-mail e senha ligado; cadastro aberto continua desligado pelo enable_signup acima
+enabled = true

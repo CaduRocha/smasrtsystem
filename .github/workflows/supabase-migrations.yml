@@ -33,5 +33,5 @@ jobs:
           version: latest
       - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Migrações que vão entrar
-        run: supabase migration list
-      - run: supabase db push
+        run: supabase migration list --linked
+      - run: supabase db push --linked

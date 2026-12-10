@@ -9,7 +9,7 @@ Monorepo com **duas aplicações Next.js 15** (App Router, React 19, TypeScript)
 | Código compartilhado | `packages/shared` | (não é publicado sozinho) | — |
 | Banco, Auth e arquivos | `supabase/` | projeto Supabase `smartsummit` | `npx supabase start` (opcional) |
 
-> **Ordem sugerida:** [instalar no seu computador](#instalação-passo-a-passo) → [configurar o Git](#repositório-git-configurar-pela-primeira-vez) → [criar o banco](#parte-1-criar-o-banco-uma-vez) → publicar na Vercel ([DEPLOY.md](DEPLOY.md), seção B3).
+> **Ordem sugerida:** [instalar no seu computador](#instalação-passo-a-passo) → [configurar o Git](#repositório-git-configurar-pela-primeira-vez) → [criar o banco](#parte-1-criar-o-banco-uma-vez) → [testar no localhost com o banco real](#fase-1-localhost-com-o-banco-real) → depois: [online sem domínio](#fase-2-online-sem-domínio-depois) → [domínio oficial](#fase-3-domínio-oficial-depois).
 >
 > Sem as variáveis do Supabase os apps rodam com os dados de exemplo em memória (1 amostra de cada funcionalidade). Com elas, usam o Supabase: mesmas telas, nada muda no código.
 
@@ -36,6 +36,10 @@ Monorepo com **duas aplicações Next.js 15** (App Router, React 19, TypeScript)
   - [Parte 1. Criar o banco (uma vez)](#parte-1-criar-o-banco-uma-vez)
   - [Parte 2. Mudanças no banco](#parte-2-mudanças-no-banco)
   - [Anexo: ambiente de homologação (opcional)](#anexo-ambiente-de-homologação-opcional)
+- [Plano de ambientes por fase](#plano-de-ambientes-por-fase)
+  - [Fase 1. Localhost com o banco real](#fase-1-localhost-com-o-banco-real)
+  - [Fase 2. Online, sem domínio (depois)](#fase-2-online-sem-domínio-depois)
+  - [Fase 3. Domínio oficial (depois)](#fase-3-domínio-oficial-depois)
 - [Estrutura](#estrutura)
 - [Fora do escopo desta fase (PRD 2.3)](#fora-do-escopo-desta-fase-prd-23)
 - [Versões de página única (artefatos do protótipo)](#versões-de-página-única-artefatos-do-protótipo)
@@ -176,6 +180,10 @@ Endereços e comandos úteis:
 | `npm install` falha com erro de rede ou certificado | Rede corporativa ou proxy. Tente em outra rede ou peça à TI o proxy do npm (`npm config set proxy …`). |
 | `Port 3000 is in use` (ou 3001) | Feche o outro terminal com `npm run dev` ou reinicie o computador. |
 | Backoffice volta sempre para o login (modo 2 ou 3) | Confira a URL e a publishable key nos dois `.env.local`. No modo 3, confira se o `npx supabase start` está rodando. |
+| Login diz "E-mail ou senha incorretos" com a senha certa | O usuário não foi confirmado ou foi criado de outro jeito. No *SQL Editor*, rode `update auth.users set email_confirmed_at = now() where email = 'seu@email';`. Se ainda falhar, apague o usuário em *Authentication › Users* e crie de novo com **Auto Confirm User** marcado. |
+| Login diz "Seu e-mail ainda não tem acesso ao backoffice" | O login existe, mas não está ligado ao perfil. No *SQL Editor*, rode `update profiles p set auth_user_id = u.id, status = 'ativo' from auth.users u where lower(u.email) = lower(p.email) and p.auth_user_id is null;`. |
+| Site ou backoffice: `permission denied for table ...` | Falta aplicar a migração de permissões. Rode `npx supabase db push --linked` de novo e confirme com `Y`. |
+| `db push` diz `Target: local stack` e `failed to connect ... 127.0.0.1:54322` / "Make sure Docker is running" | Faltou ligar ao projeto da nuvem ou o `--linked`. Rode `npx supabase link --project-ref <Project-ID>` e depois `npx supabase db push --linked`. Não precisa de Docker. |
 | `db push` pede senha e dá erro | A senha pedida é a do banco (Database password), não a da sua conta. Se perdeu, gere outra em *Project Settings › Database › Reset database password*. |
 | `npx supabase start` diz que o Docker não está rodando | Abra o Docker Desktop e espere ele ficar "running". |
 | Mudei o `.env.local` e nada mudou | Pare com Ctrl + C e rode `npm run dev` de novo. |
@@ -317,12 +325,12 @@ Clique em **Create new project** e espere uns 2 minutos.
 
 A Secret key é como uma senha de administrador: ela só vai no backoffice.
 
-**4. Crie as tabelas.** No terminal, na pasta do projeto:
+**4. Crie as tabelas.** No terminal, na pasta do projeto. Este passo **não usa** o `.env.local`: o CLI do Supabase se conecta pelo `login` e pelo `link`.
 ```bash
 npx supabase login                                  # abre o navegador para autorizar (uma vez)
-npx supabase link --project-ref <Project-ID>        # pede a senha do banco do item 2
-npx supabase db push                                # cria tabelas, regras de acesso e pastas de arquivos; confirme com Y
-npx supabase migration list                         # confere: colunas Local e Remote iguais
+npx supabase link --project-ref <Project-ID>        # pede a senha do banco do item 2; deve terminar com "Finished supabase link"
+npx supabase db push --linked                                # cria tabelas, regras de acesso e pastas de arquivos; confirme com Y
+npx supabase migration list --linked                         # confere: colunas Local e Remote iguais
 ```
 
 Na primeira vez, se o terminal perguntar "Ok to proceed?", responda `y`.
@@ -347,14 +355,16 @@ Isso cria a edição 2027, os 5 perfis de acesso, o território/trilha e o palco
 O banco liga esse login ao seu perfil. As outras pessoas você convida pelo próprio backoffice, em *Usuários › Convidar usuário*.
 
 **7. Configure o login.**
-- *Authentication › URL Configuration*:
-  - Site URL: `https://admin.smartsummit.com.br`
-  - Redirect URLs: `https://admin.smartsummit.com.br/login`
+- *Authentication › URL Configuration*: os endereços mudam conforme a fase. Veja o [Plano de ambientes por fase](#plano-de-ambientes-por-fase).
+  - Agora, no localhost: Site URL `http://localhost:3001` e Redirect URLs `http://localhost:3001/login`.
+  - Com o domínio: Site URL `https://admin.smartsummit.com.br` e Redirect URLs `https://admin.smartsummit.com.br/login`.
 - *Authentication › Sign In / Providers › Email*: **desligue "Allow new users to sign up"**. Assim, só entra quem for convidado.
-- *Authentication › Emails › SMTP Settings*: configure um e-mail próprio (Resend, Amazon SES, SendGrid) com remetente do domínio. O envio padrão do Supabase tem limite baixo e não dá conta dos convites.
+- *Authentication › Emails › SMTP Settings*: configure um e-mail próprio (Resend, Amazon SES, SendGrid) com remetente do domínio. O envio padrão do Supabase tem limite baixo: serve para testes, mas não para convidar a equipe toda.
 - *Authentication › Emails › Templates*: traduza "Invite user" e "Reset password" para português.
 
-**8. Publique o site e o backoffice** na Vercel com essas chaves ([DEPLOY.md](DEPLOY.md), seção B3).
+**8. Teste no seu computador com o banco real.** Veja a [Fase 1 do plano de ambientes](#fase-1-localhost-com-o-banco-real), com os modelos de `.env.local` prontos.
+
+**9. Publique o site e o backoffice** quando quiser: primeiro sem domínio ([Fase 2](#fase-2-online-sem-domínio-depois)), depois com o domínio ([Fase 3](#fase-3-domínio-oficial-depois)).
 
 ### Parte 2. Mudanças no banco
 
@@ -368,8 +378,8 @@ São raras. Só acontecem quando uma funcionalidade nova precisa de tabela ou co
 2. Baixe um backup: no painel, *Database › Backups*. O plano Pro faz um backup por dia, e dá para baixar.
 3. Aplique e confira:
    ```bash
-   npx supabase db push
-   npx supabase migration list
+   npx supabase db push --linked
+   npx supabase migration list --linked
    ```
 4. Envie o código (`git push`).
 
@@ -385,6 +395,111 @@ Se um dia vocês quiserem um ambiente de testes separado, com banco e endereço 
 - `supabase/homologacao/01_dados_homologacao.sql`;
 - a faixa "Homologação" no site e no backoffice;
 - a variável `NEXT_PUBLIC_APP_ENV`.
+
+## Plano de ambientes por fase
+
+Dá para começar a testar com o banco real agora e deixar o site e o domínio para depois. Cada fase só acrescenta coisas: nada do que você fizer numa fase precisa ser desfeito na seguinte.
+
+| Fase | Quando | Site | Backoffice | Banco |
+|---|---|---|---|---|
+| **1. Localhost** | Agora | http://localhost:3000 | http://localhost:3001 | Supabase `smartsummit` |
+| **2. Online, sem domínio** | Quando quiser mostrar para outras pessoas | `https://<projeto-site>.vercel.app` | `https://<projeto-admin>.vercel.app` | o mesmo |
+| **3. Domínio oficial** | Na hora de divulgar | https://smartsummit.com.br | https://admin.smartsummit.com.br | o mesmo |
+
+### Fase 1. Localhost com o banco real
+
+Antes: [Parte 1 do banco](#parte-1-criar-o-banco-uma-vez), itens 1 a 6, feitos.
+
+**1. Login no Supabase.** No painel do Supabase, abra *Authentication › URL Configuration* e preencha:
+- Site URL: `http://localhost:3001`
+- Redirect URLs: `http://localhost:3001/login`
+
+Desligue também "Allow new users to sign up", em *Sign In / Providers › Email*.
+
+Nesta fase, o SMTP pode esperar. O e-mail padrão do Supabase envia poucos e-mails por hora, o que basta para testar convites e "esqueci minha senha" algumas vezes.
+
+**2. Crie os dois `.env.local`** na pasta do projeto:
+```bash
+# Mac
+cp apps/site/.env.example apps/site/.env.local
+cp apps/admin/.env.example apps/admin/.env.local
+
+# Windows (PowerShell)
+copy apps\site\.env.example apps\site\.env.local
+copy apps\admin\.env.example apps\admin\.env.local
+```
+
+Abra cada arquivo no editor, apague o conteúdo e cole o modelo abaixo. Troque o que está entre `< >` pelos dados do [item 3 da parte 1](#parte-1-criar-o-banco-uma-vez).
+
+`apps/site/.env.local`:
+```env
+NEXT_PUBLIC_APP_ENV=local
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_ADMIN_URL=http://localhost:3001
+NEXT_PUBLIC_SUPABASE_URL=https://<Project-ID>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key: sb_publishable_...>
+NEXT_PUBLIC_DATA_AUDIENCE=public
+NEXT_PUBLIC_EVENT_ID=00000000-0000-4000-8001-0000000007eb
+```
+
+`apps/admin/.env.local`:
+```env
+NEXT_PUBLIC_APP_ENV=local
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_ADMIN_URL=http://localhost:3001
+NEXT_PUBLIC_SUPABASE_URL=https://<Project-ID>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key: sb_publishable_...>
+NEXT_PUBLIC_EVENT_ID=00000000-0000-4000-8001-0000000007eb
+SUPABASE_SERVICE_ROLE_KEY=<secret key: sb_secret_...>
+```
+
+- A secret key vai **só** no arquivo do admin.
+- Os `.env.local` nunca vão para o Git. O `.gitignore` já impede isso.
+
+**3. Rode e teste.**
+```bash
+npm run dev
+```
+
+- [ ] http://localhost:3001 manda para o login, e você entra com o usuário do item 6 da parte 1.
+- [ ] O selo "Protótipo · dados fictícios" **não** aparece no topo. Se aparecer, o app não leu o `.env.local`: pare com Ctrl + C e rode `npm run dev` de novo.
+- [ ] Cadastre um palestrante de teste, confirme e publique. Em até 1 minuto, ele aparece em http://localhost:3000/palestrantes.
+- [ ] Abra http://localhost:3001/seja-palestrante em outra janela anônima, envie um cadastro com foto e veja se ele chega em *Palestrantes*.
+- [ ] Convide um usuário em *Usuários*. O e-mail chega, e o link volta para `localhost:3001/login`.
+- [ ] No fim, apague os dados de teste pelo backoffice.
+
+**Atenção:** nesta fase, o seu computador grava direto no banco real. É o mesmo banco que o site vai usar depois.
+
+### Fase 2. Online, sem domínio (depois)
+
+1. **Vercel:** crie os dois projetos como no [DEPLOY.md, seção B3](DEPLOY.md#b3-dois-projetos-na-vercel), item 1, mas **sem** adicionar domínio. A Vercel dá um endereço `https://<nome-do-projeto>.vercel.app` para cada projeto. Anote os dois.
+2. **Variáveis na Vercel:** cadastre as mesmas da tabela B3, com estas diferenças:
+
+   | Variável | Valor na fase 2 |
+   |---|---|
+   | `NEXT_PUBLIC_APP_ENV` | `homologacao`: fica fora do Google e mostra a faixa "ambiente de teste" |
+   | `NEXT_PUBLIC_SITE_URL` | o endereço `.vercel.app` do site |
+   | `NEXT_PUBLIC_ADMIN_URL` | o endereço `.vercel.app` do backoffice |
+
+3. **Supabase, em *Authentication › URL Configuration*:**
+   - troque a Site URL pelo endereço `.vercel.app` do backoffice;
+   - em Redirect URLs, **acrescente** `https://<backoffice>.vercel.app/login`, mantendo o de localhost.
+4. **SMTP:** configure antes de convidar a equipe toda, conforme a parte 1, item 7.
+
+### Fase 3. Domínio oficial (depois)
+
+1. **Vercel:** em *Settings › Domains* de cada projeto, adicione `smartsummit.com.br` (e `www`) no site e `admin.smartsummit.com.br` no backoffice. Depois crie no DNS os registros que a Vercel mostrar.
+2. **Variáveis na Vercel**, nos dois projetos:
+   - `NEXT_PUBLIC_APP_ENV` = `producao`;
+   - `NEXT_PUBLIC_SITE_URL` = `https://smartsummit.com.br`;
+   - `NEXT_PUBLIC_ADMIN_URL` = `https://admin.smartsummit.com.br`.
+
+   Depois, em *Deployments*, clique em **⋯ › Redeploy** nos dois projetos. Variáveis que começam com `NEXT_PUBLIC_` só valem depois de um novo deploy.
+3. **Supabase:**
+   - troque a Site URL por `https://admin.smartsummit.com.br`;
+   - acrescente `https://admin.smartsummit.com.br/login` nas Redirect URLs.
+
+   Quando ninguém mais testar pelo endereço `.vercel.app`, você pode tirar as URLs `.vercel.app` e de localhost.
 
 ## Estrutura
 
