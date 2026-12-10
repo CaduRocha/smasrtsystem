@@ -9,3 +9,8 @@ next-env.d.ts
 spa-dist
 supabase/.branches
 supabase/.temp
+backup-*.sql
+dados-*.sql
+.DS_Store
+Thumbs.db
+*.log

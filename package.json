@@ -15,8 +15,6 @@
     "db:start": "npx supabase start",
     "db:reset": "npx supabase db reset",
     "db:push": "npx supabase db push",
-    "db:hml": "npx supabase link --project-ref $SUPABASE_REF_HML && npx supabase db push",
-    "db:prod": "npx supabase link --project-ref $SUPABASE_REF_PROD && npx supabase db push",
     "db:status": "npx supabase migration list"
   },
   "dependencies": {
