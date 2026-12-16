@@ -20,13 +20,21 @@ async function load(slug: string) {
   return { event: event!, speaker, agenda };
 }
 
-export async function generateStaticParams() {
-  const list = await db.speakers.list({ eventId: CURRENT_EVENT_ID, status: "confirmado" });
-  return list.map((s) => ({ slug: speakerSlug(s.name) }));
-}
+// Sempre lê o banco na hora: artes e cupons aprovados no admin aparecem no próximo acesso, sem cache.
+export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { speaker } = await load((await params).slug);
-  return { title: speaker ? `${speaker.name} no SmartSummit 2027` : "Palestrante", robots: { index: false, follow: false } };
+  if (!speaker) return { title: "Palestrante", robots: { index: false, follow: false } };
+  // Prévia do link (WhatsApp, LinkedIn, Facebook): arte do feed enviada pelo marketing ou a foto do palestrante
+  const feed = speaker.assets.find((a) => a.kind === "feed" && a.status === "aprovada" && a.mode === "upload" && a.url);
+  const image = feed?.url ?? speaker.photoUrl;
+  const title = `${speaker.name} no SmartSummit 2027`;
+  const description = `${speaker.name} (${speaker.role} · ${speaker.company}) vai palestrar no SmartSummit 2027, dias 4 e 5 de março no ExpoRio, Rio de Janeiro.`;
+  return {
+    title, description, robots: { index: false, follow: false },
+    openGraph: { title, description, type: "profile", locale: "pt_BR", siteName: "SmartSummit 2027", ...(image ? { images: [{ url: image, alt: title }] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
+  };
 }
 
 export default async function SpeakerPublicPage({ params }: { params: Promise<{ slug: string }> }) {

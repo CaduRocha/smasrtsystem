@@ -86,15 +86,15 @@ export default function SpeakersPage() {
     const auto = st === "confirmado" ? autoGen(s) : null;
     update(id, { status: st, ...(auto ? { assets: auto } : {}) });
     syncView(id, { status: st, ...(auto ? { assets: auto } : {}) });
-    toast(`${s.name}: ${statusLabel(st)}.${auto ? " Artes geradas automaticamente: revise e aprove." : ""}`, { icon: st === "confirmado" ? "check-circle" : "arrows-clockwise", action: { label: "Desfazer", onClick: () => { update(id, { status: prev }); syncView(id, { status: prev }); } } });
+    toast(`${s.name}: ${statusLabel(st)}.${auto ? " Artes geradas e publicadas no link público." : ""}`, { icon: st === "confirmado" ? "check-circle" : "arrows-clockwise", action: { label: "Desfazer", onClick: () => { update(id, { status: prev }); syncView(id, { status: prev }); } } });
   };
-  /** Gera as peças pendentes a partir da foto (modo automático). Retorna null se não havia nada a gerar. */
+  /** Gera as peças pendentes a partir da foto (modo automático), já aprovadas: vão direto para o link público. Retorna null se não havia nada a gerar. */
   const autoGen = (s: Pick<Speaker, "assets">, all = false) => {
     if (!all && !s.assets.some((a) => a.status === "pendente")) return null;
     const at = new Date().toISOString().slice(0, 16).replace("T", " ");
     return ASSET_KINDS.map(({ kind }) => {
       const a = s.assets.find((x) => x.kind === kind) ?? { kind, status: "pendente" as const, mode: "auto" as const };
-      return a.mode === "auto" && (all || a.status === "pendente") ? { ...a, status: "gerada" as const, by: "Sistema", at } : a;
+      return a.mode === "auto" && (all || a.status === "pendente") ? { ...a, status: "aprovada" as const, by: "Sistema", at } : a;
     });
   };
   const setAsset = (s: Speaker, kind: AssetKind, patch: Partial<SpeakerAsset>, msg: string) => {
@@ -110,7 +110,7 @@ export default function SpeakersPage() {
   const genAll = (list: Speaker[]) => {
     let n = 0;
     list.forEach((s) => { const a = autoGen(s); if (a) { n += s.assets.filter((x) => x.status === "pendente").length || 3; update(s.id, { assets: a }); syncView(s.id, { assets: a }); } });
-    toast(n ? `${n} artes geradas a partir das fotos. Revise e aprove.` : "Nenhuma arte pendente para gerar.", { icon: "sparkle" });
+    toast(n ? `${n} artes geradas a partir das fotos e publicadas nos links públicos.` : "Nenhuma arte pendente para gerar.", { icon: "sparkle" });
   };
   const approveAll = (list: Speaker[]) => {
     let n = 0;
@@ -150,7 +150,7 @@ export default function SpeakersPage() {
     const photoChanged = !!editing.photoUrl && editing.photoUrl !== prev?.photoUrl;
     const gen = photoChanged ? autoGen(editing, true) : editing.status === "confirmado" ? autoGen(editing) : null;
     if (gen) editing.assets = gen;
-    if (gen) toast(photoChanged ? "Foto nova: artes do feed, stories e site geradas de novo. Revise e aprove." : "Artes geradas automaticamente a partir da foto.", { icon: "sparkle" });
+    if (gen) toast(photoChanged ? "Foto nova: artes do feed, stories e site geradas de novo e publicadas." : "Artes geradas automaticamente a partir da foto.", { icon: "sparkle" });
     if (editing.id) {
       await update(editing.id, editing);
       toast(`Palestrante ${editing.name} atualizado.`, { icon: "check-circle" });
@@ -312,18 +312,19 @@ export default function SpeakersPage() {
       )}
 
       {tab === "artes" && (
-        <Panel label="Artes de marketing" title="Central de artes" description="O sistema gera o feed, os stories e a arte do site a partir da foto, assim que o palestrante é confirmado ou troca a foto. O marketing revisa, aprova (vai para o link público) ou substitui por um arquivo próprio."
-          actions={<div className="stack" style={{ minWidth: 240, gap: "var(--space-100)" }}><span className="ds-text-backoffice-label-md">{artDone} de {artTotal} peças aprovadas</span><Progress value={artTotal ? (artDone / artTotal) * 100 : 0} label="Artes aprovadas dos palestrantes confirmados" tone="success" /><span className="ds-text-backoffice-body-sm muted">dos palestrantes confirmados</span></div>}>
+        <Panel label="Artes de marketing" title="Central de artes" description="O sistema gera o feed, os stories e a arte do site a partir da foto, assim que o palestrante é confirmado ou troca a foto, e elas já vão direto para o link público. O marketing pode baixar, gerar de novo ou substituir por um arquivo próprio."
+          actions={<div className="stack" style={{ minWidth: 240, gap: "var(--space-100)" }}><span className="ds-text-backoffice-label-md">{artDone} de {artTotal} peças prontas</span><Progress value={artTotal ? (artDone / artTotal) * 100 : 0} label="Artes prontas dos palestrantes confirmados" tone="success" /><span className="ds-text-backoffice-body-sm muted">dos palestrantes confirmados</span></div>}>
           <div className="row-g arts__tools">
             {filters}
-            <Segmented label="Mostrar" fit value={artFilter} onChange={setArtFilter} items={[{ value: "faltando", label: "Falta aprovar" }, { value: "todos", label: "Todos" }]} />
+            <Segmented label="Mostrar" fit value={artFilter} onChange={setArtFilter} items={[{ value: "faltando", label: "Sem arte" }, { value: "todos", label: "Todos" }]} />
             {canEdit && <span className="row-g arts__bulk">
               <Button icon="sparkle" onClick={() => genAll(artRows)} disabled={!artRows.some((s) => assetsPending(s) > 0)}>Gerar pendentes</Button>
-              <Button icon="check" onClick={() => approveAll(artRows)} disabled={!artRows.some((s) => s.assets.some((a) => a.status === "gerada"))}>Aprovar geradas</Button>
+              {/* artes geradas antes da aprovação automática ainda podem estar "gerada": publica de uma vez */}
+              {artRows.some((s) => s.assets.some((a) => a.status === "gerada")) && <Button icon="check" onClick={() => approveAll(artRows)}>Publicar geradas antigas</Button>}
             </span>}
           </div>
           {artRows.length === 0
-            ? <Empty inPanel icon="check-circle" title="Tudo aprovado" text="Todos os palestrantes filtrados já têm as 3 peças aprovadas." action={<Button onClick={() => setArtFilter("todos")}>Ver todos</Button>} />
+            ? <Empty inPanel icon="check-circle" title="Tudo pronto" text="Todos os palestrantes filtrados já têm as 3 peças no link público." action={<Button onClick={() => setArtFilter("todos")}>Ver todos</Button>} />
             : <div className="arts">
               {artRows.map((s) => (
                 <article className="arts__row" key={s.id}>
@@ -450,7 +451,7 @@ export default function SpeakersPage() {
       {/* Ver arte */}
       <Modal open={!!artView} onClose={() => setArtView(null)} title={artView ? `${ASSET_KINDS.find((k) => k.kind === artView.a.kind)!.label} · ${artView.s.name}` : ""} width="md"
         footer={<><Button variant="tertiary" onClick={() => setArtView(null)}>Fechar</Button>
-          {artView && canEdit && assetOf(artView.s, artView.a.kind).status === "gerada" && <Button icon="check" onClick={() => { setAsset(artView.s, artView.a.kind, { status: "aprovada" }, `${ASSET_KINDS.find((k) => k.kind === artView.a.kind)!.label} de ${artView.s.name} aprovada.`); setArtView(null); }}>Aprovar</Button>}
+          {artView && canEdit && assetOf(artView.s, artView.a.kind).status === "gerada" && <Button icon="check" onClick={() => { setAsset(artView.s, artView.a.kind, { status: "aprovada" }, `${ASSET_KINDS.find((k) => k.kind === artView.a.kind)!.label} de ${artView.s.name} aprovada.`); setArtView(null); }}>Publicar</Button>}
           {artView && <Button variant="primary" icon="download-simple" onClick={() => downloadAsset(artView.s, artView.a, firstTalk(artView.s.id))}>Baixar PNG</Button>}</>}>
         {artView && <div className="arts__big">
           <AssetPreview big s={artView.s} a={artView.a} talk={firstTalk(artView.s.id)} ratio={ASSET_KINDS.find((k) => k.kind === artView.a.kind)!.ratio} />

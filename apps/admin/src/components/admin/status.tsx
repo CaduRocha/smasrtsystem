@@ -13,7 +13,7 @@ const MAP: Record<string, Def> = {
   recusou: { label: "Recusado", tone: "critical" },
   // artes de marketing
   "art-pendente": { label: "Pendente", tone: "neutral", icon: "clock" },
-  "art-gerada": { label: "Gerada · revisar", tone: "info", icon: "sparkle" },
+  "art-gerada": { label: "Gerada · publicar", tone: "info", icon: "sparkle" },
   "art-aprovada": { label: "Aprovada", tone: "success" },
   // palestras / sessões
   confirmada: { label: "Confirmada", tone: "success" },

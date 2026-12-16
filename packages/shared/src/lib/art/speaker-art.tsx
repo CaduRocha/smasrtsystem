@@ -35,6 +35,12 @@ export function useArt(input: ArtInput | null, scale = 0.3) {
 export const artFileName = (s: Pick<Speaker, "name">, kind: AssetKind) =>
   `smartsummit27-${s.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-")}-${kind}.png`;
 
+/** Arquivo PNG da arte em tamanho cheio (ou o arquivo enviado), pronto para o menu de compartilhar do celular. */
+export async function artFile(input: ArtInput, fileName: string, uploadedUrl?: string) {
+  const blob = uploadedUrl ? await (await fetch(uploadedUrl)).blob() : await artBlob(input);
+  return new File([blob], fileName, { type: blob.type || "image/png" });
+}
+
 /** Baixa a arte em tamanho cheio (ou o arquivo enviado, se houver). */
 export async function downloadArt(input: ArtInput, fileName: string, uploadedUrl?: string) {
   const href = uploadedUrl ?? URL.createObjectURL(await artBlob(input));

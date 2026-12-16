@@ -50,12 +50,12 @@ export function AssetSlot({ s, kind, talk, onChange, onView, canEdit, compact }:
         <span className="aslot__acts">
           {canEdit && a.mode === "auto" && (
             <button type="button" className="aib" data-tip={has ? "Gerar de novo" : "Gerar arte"} aria-label={`${has ? "Gerar de novo" : "Gerar"} ${lbl} de ${s.name}`}
-              onClick={() => onChange({ status: "gerada", mode: "auto" }, has ? `${def.label} de ${s.name} gerada de novo.` : `${def.label} de ${s.name} gerada.`)}>
+              onClick={() => onChange({ status: "aprovada", mode: "auto" }, has ? `${def.label} de ${s.name} gerada de novo.` : `${def.label} de ${s.name} gerada e publicada.`)}>
               <Icon name="sparkle" size={16} />
             </button>
           )}
           {canEdit && a.status === "gerada" && (
-            <button type="button" className="aib" data-tip="Aprovar" aria-label={`Aprovar ${lbl} de ${s.name}`} onClick={() => onChange({ status: "aprovada" }, `${def.label} de ${s.name} aprovada: já aparece no link público.`)}>
+            <button type="button" className="aib" data-tip="Publicar no link público" aria-label={`Publicar ${lbl} de ${s.name}`} onClick={() => onChange({ status: "aprovada" }, `${def.label} de ${s.name} publicada no link público.`)}>
               <Icon name="check" size={16} />
             </button>
           )}
@@ -64,13 +64,13 @@ export function AssetSlot({ s, kind, talk, onChange, onView, canEdit, compact }:
               <Icon name="upload-simple" size={16} />
               <input id={id} type="file" accept="image/png,image/jpeg,image/webp" className="sr" aria-label={`Substituir ${lbl} de ${s.name} por um arquivo`} onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) db.uploadFile("speaker-art", f, "team").then((url) => onChange({ url, fileName: f.name, mode: "upload", status: "gerada" }, `Arquivo enviado para ${lbl} de ${s.name}. Revise e aprove.`));
+                if (f) db.uploadFile("speaker-art", f, "team").then((url) => onChange({ url, fileName: f.name, mode: "upload", status: "aprovada" }, `Arquivo enviado para ${lbl} de ${s.name}: já está no link público.`));
                 e.target.value = "";
               }} />
             </label>
           )}
           {canEdit && a.mode === "upload" && (
-            <button type="button" className="aib" data-tip="Voltar para a arte automática" aria-label={`Voltar ${lbl} de ${s.name} para a arte automática`} onClick={() => onChange({ mode: "auto", url: undefined, fileName: undefined, status: "gerada" }, `${def.label} de ${s.name} voltou para a arte automática.`)}>
+            <button type="button" className="aib" data-tip="Voltar para a arte automática" aria-label={`Voltar ${lbl} de ${s.name} para a arte automática`} onClick={() => onChange({ mode: "auto", url: undefined, fileName: undefined, status: "aprovada" }, `${def.label} de ${s.name} voltou para a arte automática.`)}>
               <Icon name="arrows-clockwise" size={16} />
             </button>
           )}
