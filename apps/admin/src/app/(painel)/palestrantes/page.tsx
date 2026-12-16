@@ -17,7 +17,7 @@ import { CouponField, CouponLine, copyText, couponError, newCoupon, publicUrl } 
 import { Portrait } from "@/components/art";
 import { Icon } from "@/components/ds/Icon";
 import { maskCpf, num, waLink } from "@/lib/format";
-import { checkPhoto, formatCpf, formatPhone, isCpf, isEmail, isPhone, SPEAKER_LIMITS as L } from "@/lib/validation";
+import { checkPhoto, formatCpf, onlyDigits, formatPhone, isCpf, isEmail, isPhone, SPEAKER_LIMITS as L } from "@/lib/validation";
 import { downloadCsv } from "@/lib/csv";
 
 /** Funil de curadoria (PRD 7.2). A ordem é a das colunas do Kanban. */
@@ -64,6 +64,15 @@ export default function SpeakersPage() {
   [items, q, cat, source]);
   const rows = useMemo(() => filtered.filter((s) => (!status || s.status === status) && (!pub || String(s.published) === pub)), [filtered, status, pub]);
   const newSubs = items.filter((s) => s.status === "pre-cadastro");
+  // CPF usado por mais de um palestrante (o formulário público aceita e sinaliza aqui)
+  const cpfDupOf = useMemo(() => {
+    const by = new Map<string, Speaker[]>();
+    items.forEach((s) => { const d = onlyDigits(s.cpf); if (d.length === 11) by.set(d, [...(by.get(d) ?? []), s]); });
+    const out = new Map<string, Speaker[]>();
+    by.forEach((list) => { if (list.length > 1) list.forEach((s) => out.set(s.id, list.filter((x) => x.id !== s.id))); });
+    return out;
+  }, [items]);
+  const cpfDups = items.filter((s) => cpfDupOf.has(s.id));
   const artRows = filtered.filter((s) => artFilter === "todos" ? s.status !== "recusou" : s.status === "confirmado" && assetsReady(s) < 3);
   const artTotal = items.filter((s) => s.status === "confirmado").length * 3;
   const artDone = items.filter((s) => s.status === "confirmado").reduce((a, s) => a + assetsReady(s), 0);
@@ -167,7 +176,7 @@ export default function SpeakersPage() {
 
   const cols: Column<Speaker>[] = [
     { key: "name", header: "Palestrante", sortValue: (s) => s.name, render: (s) => (
-      <span className="picked person-cell"><Thumb s={s} /><span className="person-cell__tx"><span className="ellipsis">{s.name}{s.featured && <Icon name="star" size={16} label="Destaque na home" style={{ marginLeft: 4, verticalAlign: "-2px", color: "var(--color-caution-icon)" }} />}</span><span className="ds-text-backoffice-body-sm muted ellipsis">{s.role} · {s.company}</span></span></span>
+      <span className="picked person-cell"><Thumb s={s} /><span className="person-cell__tx"><span className="ellipsis">{s.name}{s.featured && <Icon name="star" size={16} label="Destaque na home" style={{ marginLeft: 4, verticalAlign: "-2px", color: "var(--color-caution-icon)" }} />}</span>{cpfDupOf.has(s.id) && <span title={`Mesmo CPF de ${cpfDupOf.get(s.id)!.map((x) => x.name).join(", ")}`}><Tag tone="caution">CPF duplicado</Tag></span>}<span className="ds-text-backoffice-body-sm muted ellipsis">{s.role} · {s.company}</span></span></span>
     ) },
     { key: "cat", header: "Categoria", width: 144, sortValue: (s) => s.category, render: (s) => <CatTag c={s.category} />, hideOnMobile: true },
     { key: "talks", header: "Palestras", width: 96, num: true, sortValue: (s) => talksOf(s.id).length, hideOnMobile: true, render: (s) => talksOf(s.id).length || <span className="muted">—</span> },
@@ -240,6 +249,12 @@ export default function SpeakersPage() {
         <Alert tone="info" title={`${newSubs.length} ${newSubs.length === 1 ? "cadastro novo chegou" : "cadastros novos chegaram"} pelo formulário público`}
           action={<Button size="sm" onClick={() => { setTab("cadastros"); setStatus("pre-cadastro"); }}>Ver cadastros</Button>}>
           {newSubs.slice(0, 3).map((s) => s.name).join(", ")}{newSubs.length > 3 ? ` e mais ${newSubs.length - 3}` : ""} aguardam conferência do time.
+        </Alert>
+      )}
+
+      {cpfDups.length > 0 && (
+        <Alert tone="warning" title={`${cpfDups.length} palestrantes com CPF repetido`}>
+          {cpfDups.slice(0, 4).map((s) => s.name).join(", ")}{cpfDups.length > 4 ? ` e mais ${cpfDups.length - 4}` : ""} têm o mesmo CPF de outro cadastro. Confira se é a mesma pessoa e exclua o cadastro que sobrar.
         </Alert>
       )}
 
@@ -350,6 +365,7 @@ export default function SpeakersPage() {
               <Select label="Categoria" value={viewing.category} onChange={(v) => { update(viewing.id, { category: v }); syncView(viewing.id, { category: v }); }} options={CATEGORIES.map((c) => ({ value: c, label: c }))} />
             </div>
           )}
+          {cpfDupOf.has(viewing.id) && <Alert tone="warning" title="CPF duplicado">Este CPF também está no cadastro de {cpfDupOf.get(viewing.id)!.map((x) => `${x.name} (${x.email})`).join(", ")}. Confira se é a mesma pessoa.</Alert>}
           {viewing.source === "site" && <Alert tone="info" title="Cadastro enviado pelo formulário público">Recebido em {viewing.submittedAt?.split(" ").map((x, i) => i === 0 ? x.split("-").reverse().join("/") : x).join(" às ")}. Confira os dados antes de publicar.</Alert>}
           <p>{viewing.bio}</p>
           <DescList cols={2} items={[

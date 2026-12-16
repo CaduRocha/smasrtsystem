@@ -32,16 +32,18 @@ export const mockDataSource: DataSource = {
     const at = new Date();
     const stamp = `${at.toISOString().slice(0, 10)} ${at.toTimeString().slice(0, 5)}`;
     const protocol = `SS27-${at.getTime().toString(36).toUpperCase().slice(-6)}`;
-    const dup = all.find((s) => s.email.toLowerCase() === p.email.trim().toLowerCase() || onlyDigits(s.cpf) === onlyDigits(p.cpf));
+    const dup = all.find((s) => s.email.toLowerCase() === p.email.trim().toLowerCase());
     if (dup) {
       await speakers.update(dup.id, { internalNotes: `${dup.internalNotes ? dup.internalNotes + "\n" : ""}Novo envio pelo formulário público em ${stamp} (protocolo ${protocol}). Conferir dados.` });
       return { protocol, dup: true };
     }
+    // CPF repetido com outro e-mail: cadastra e sinaliza (o admin marca como "CPF duplicado")
+    const sameCpf = all.filter((s) => onlyDigits(s.cpf) === onlyDigits(p.cpf)).map((s) => `${s.name} (${s.email})`).join(", ");
     const sp: Omit<Speaker, "id"> = {
       eventId: p.eventId, fullName: p.fullName.trim(), name: p.name.trim(), role: p.role.trim(), company: p.company.trim(), bio: p.bio.trim(),
       photoSeed: Math.floor(Math.random() * 30), photoUrl: p.photoUrl, email: p.email.trim(), cpf: p.cpf, whatsapp: p.whatsapp,
       category: "Palestrante", source: "site", submittedAt: stamp,
-      internalNotes: `Protocolo ${protocol}. Consentimento LGPD registrado em ${stamp}.`, status: "pre-cadastro", published: false, featured: false,
+      internalNotes: `Protocolo ${protocol}. Consentimento LGPD registrado em ${stamp}.${sameCpf ? `\nAtenção: CPF já usado no cadastro de ${sameCpf}. Conferir duplicidade.` : ""}`, status: "pre-cadastro", published: false, featured: false,
       assets: (["feed", "stories", "site"] as const).map((kind) => ({ kind, status: "pendente", mode: "auto" })), coupons: {},
     };
     await speakers.create(sp);

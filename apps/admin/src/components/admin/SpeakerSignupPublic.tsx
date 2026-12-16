@@ -113,7 +113,7 @@ export function SpeakerSignupPublic() {
             <h2 className="ds-text-backoffice-heading-xl">Cadastro enviado</h2>
             <p className="ds-text-backoffice-body-lg">Obrigado, {f.name.split(" ")[0]}! O time do SmartSummit 2027 vai conferir os seus dados e falar com você pelo e-mail <b>{f.email}</b>.</p>
             <p className="pub__proto ds-text-backoffice-body-md">Protocolo <b>{done.protocol}</b></p>
-            {done.dup && <Alert tone="info" title="Já tínhamos um cadastro com esse e-mail ou CPF">Juntamos este envio ao cadastro existente.</Alert>}
+            {done.dup && <Alert tone="info" title="Já tínhamos um cadastro com esse e-mail">Juntamos este envio ao cadastro existente.</Alert>}
             <div className="row-g">
               <Button variant="primary" icon="arrow-up-right" href={siteUrl("/palestrantes")}>Ver palestrantes confirmados</Button>
               <Button onClick={reset}>Enviar outro cadastro</Button>
