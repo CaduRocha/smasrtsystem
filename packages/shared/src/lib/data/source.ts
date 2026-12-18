@@ -8,7 +8,7 @@
  * trocar a exportação em `src/lib/data/index.ts`. As interfaces não mudam.
  */
 import type {
-  AppUser, Booth, EventEdition, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, ID,
+  AppUser, Booth, EventEdition, Contact, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, ID,
 } from "./types";
 
 export type Query<T> = Partial<Pick<T, Extract<keyof T, string>>>;
@@ -39,6 +39,8 @@ export interface DataSource {
   booths: Repository<Booth>;
   tasks: Repository<Task>;
   notifications: Repository<Notification>;
+  /** Mensagens do formulário de contato do site (só leitura e mudança de status). */
+  contacts: Repository<Contact>;
   roles: Repository<Role>;
   users: Repository<AppUser>;
 

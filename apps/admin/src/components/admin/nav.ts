@@ -22,6 +22,7 @@ export const NAV: NavSection[] = [
       { label: "Patrocinadores", href: "/patrocinadores", icon: "handshake", module: "patrocinadores" },
       { label: "Palcos", href: "/palcos", icon: "map-pin", module: "palcos" },
       { label: "Programação", href: "/programacao", icon: "calendar-blank", module: "programacao" },
+      { label: "Contatos do site", href: "/contatos", icon: "envelope-simple", module: "site" },
     ],
   },
   {

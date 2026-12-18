@@ -272,6 +272,22 @@ export interface Notification {
   href?: string;
 }
 
+/** Mensagem do formulário "Fale com a gente" do site (tabela contacts, função submit_contact). */
+export type ContactStatus = "novo" | "respondido" | "arquivado";
+export interface Contact {
+  id: ID;
+  eventId: ID;
+  name: string;
+  email: string;
+  company: string;
+  message: string;
+  /** Origem da visita (utm_*, fbclid, gclid, página). */
+  tracking: Record<string, string>;
+  status: ContactStatus;
+  /** "dd/mm/aaaa hh:mm" (horário de Brasília). */
+  createdAt: string;
+}
+
 // ---------- Acesso ----------
 export const MODULES = [
   "dashboard",
