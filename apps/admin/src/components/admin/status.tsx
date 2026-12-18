@@ -46,6 +46,10 @@ const MAP: Record<string, Def> = {
   ativo: { label: "Ativo", tone: "success" },
   inativo: { label: "Inativo", tone: "neutral", icon: "minus" },
   // palcos
+  // contatos do site
+  "contato-novo": { label: "Novo", tone: "primary", icon: "envelope-simple" },
+  "contato-respondido": { label: "Respondido", tone: "success" },
+  "contato-arquivado": { label: "Arquivado", tone: "neutral" },
   "palco-ativo": { label: "Ativo", tone: "success" },
   "palco-inativo": { label: "Inativo", tone: "neutral", icon: "minus" },
 };

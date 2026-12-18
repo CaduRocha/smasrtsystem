@@ -11,7 +11,7 @@
  */
 import { freeCoupon, friendsCoupon } from "../../coupons";
 import type {
-  AppUser, Booth, EventEdition, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, Action, ModuleKey,
+  AppUser, Booth, Contact, EventEdition, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, Action, ModuleKey,
 } from "../types";
 import { MODULES, ACTIONS } from "../types";
 
@@ -141,4 +141,9 @@ export const tasks: Task[] = [{
 }];
 export const notifications: Notification[] = [
   { id: uid(17, 1), eventId: E, at: "há 1 h", kind: "prazo", title: "Prazo próximo", text: "Enviar briefing aos palestrantes confirmados até 15/12.", read: false, href: "/tarefas" },
+];
+
+// ---------- Contatos do site (formulário "Fale com a gente") ----------
+export const contacts: Contact[] = [
+  { id: uid(18, 1), eventId: E, name: "Marina Costa", email: "marina.costa@exemplo.com", company: "Empresa Exemplo", message: "Gostaria de saber se haverá meia-entrada para estudantes.", tracking: { utm_source: "instagram", utm_campaign: "lancamento" }, status: "novo", createdAt: "10/12/2026 14:32" },
 ];

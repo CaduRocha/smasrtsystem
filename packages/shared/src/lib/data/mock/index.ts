@@ -23,6 +23,7 @@ export const mockDataSource: DataSource = {
   booths: memoryRepo(seed.booths, "bo"),
   tasks: memoryRepo(seed.tasks, "ta"),
   notifications,
+  contacts: memoryRepo(seed.contacts, "ct"),
   roles: memoryRepo(seed.roles, "rl"),
   users: memoryRepo(seed.users, "us"),
 
