@@ -426,7 +426,7 @@ export default function SpeakersPage() {
               <TextArea className="s3" label="Mini bio" optional value={editing.bio} onChange={(v) => setE("bio", v)} max={L.bio} help="Aparece no card e na página do palestrante." />
               <div className="row-g s3" style={{ gap: "var(--space-400)", alignItems: "center" }}>
                 <Thumb s={editing} lg />
-                <div className="grow"><UploadField label="Foto para o site" help="JPG, PNG ou WebP até 5 MB, quadrada, mínimo 800 × 800 px. Ao salvar, o sistema gera as artes de feed, stories e site com esta foto." accept="image/jpeg,image/png,image/webp" error={errors.photo}
+                <div className="grow"><UploadField label="Foto para o site" help="JPG, PNG ou WebP até 5 MB, mínimo 800 × 800 px, de preferência quadrada (se não for, é cortada ao centro). Ao salvar, o sistema gera as artes de feed, stories e site com esta foto." accept="image/jpeg,image/png,image/webp" error={errors.photo}
                   onPick={async (f) => { try { await checkPhoto(f); setE("photoUrl", await db.uploadFile("speaker-photos", f, "team")); setErrors(({ photo: _p, ...rest }) => rest); } catch (m) { setErrors((p) => ({ ...p, photo: String(m) })); } }} /></div>
               </div>
             </div>

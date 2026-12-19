@@ -42,7 +42,7 @@ const PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
   '<circle cx="400" cy="320" r="140" fill="#5a5f9e"/><path d="M150 800c0-150 112-250 250-250s250 100 250 250z" fill="#5a5f9e"/></svg>');
 
 /** Pré-visualização ao vivo (sempre visível): card da página Palestrantes do site e a arte principal de divulgação (feed). */
-function PhotoPreview({ photo, name, role, company }: { photo: string | null; name: string; role: string; company: string }) {
+function PhotoPreview({ photo, name, role, company, cropped }: { photo: string | null; name: string; role: string; company: string; cropped: boolean }) {
   const n = name.trim() || "Seu nome", r = role.trim() || "Seu cargo", c = company.trim();
   const src = photo ?? PLACEHOLDER;
   // adia o redesenho da arte enquanto a pessoa digita
@@ -52,9 +52,11 @@ function PhotoPreview({ photo, name, role, company }: { photo: string | null; na
     <div className="s2 pub__prev" aria-live="polite">
       <div className="pub__prev-h">
         <b className="ds-text-backoffice-label-md"><Icon name="eye" size={16} />Veja como você vai aparecer</b>
-        <span className="ds-text-backoffice-body-sm muted">{photo
-          ? "Confira se o rosto aparece inteiro. Se não ficou bom, envie outra foto quadrada."
-          : "Envie a sua foto para ver como ela fica. Nome, cargo e empresa aparecem aqui conforme você preenche."}</span>
+        <span className={`ds-text-backoffice-body-sm ${cropped ? "pub__prev-warn" : "muted"}`}>{!photo
+          ? "Envie a sua foto para ver como ela fica. Nome, cargo e empresa aparecem aqui conforme você preenche."
+          : cropped
+            ? "A sua foto não é quadrada: no site e nas artes ela é cortada ao centro, como abaixo. Confira se o rosto aparece inteiro; se não, envie outra foto."
+            : "Confira se o rosto aparece inteiro. Se não ficou bom, envie outra foto."}</span>
       </div>
       <div className="pub__prev-grid">
         <figure className="pub__prev-item">
@@ -78,6 +80,7 @@ export function SpeakerSignupPublic() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [cropped, setCropped] = useState(false); // foto não quadrada: é cortada ao centro
   const [err, setErr] = useState<Record<string, string>>({});
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
@@ -94,6 +97,7 @@ export function SpeakerSignupPublic() {
     try {
       const r = await checkPhoto(file);
       setPhoto(r.url); setPhotoName(file.name); setPhotoFile(file);
+      setCropped(Math.abs(r.w - r.h) > Math.max(r.w, r.h) * 0.01);
       setErr((p) => { const { photo: _x, ...rest } = p; return rest; });
     } catch (m) {
       setErr((p) => ({ ...p, photo: String(m) }));
@@ -119,7 +123,7 @@ export function SpeakerSignupPublic() {
     setSending(false);
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const reset = () => { setF(EMPTY); setPhoto(null); setPhotoFile(null); setPhotoName(""); setErr({}); setTried(false); setDone(null); };
+  const reset = () => { setF(EMPTY); setPhoto(null); setPhotoFile(null); setPhotoName(""); setCropped(false); setErr({}); setTried(false); setDone(null); };
   const errs = ORDER.filter((k) => err[k]);
 
   return (
@@ -171,10 +175,10 @@ export function SpeakerSignupPublic() {
                   <div className="pub__photo">{photo ? <img src={photo} alt="Pré-visualização da foto enviada" /> : <span aria-hidden><Icon name="user" size={32} /></span>}</div>
                   <div className="grow">
                     <UploadField label="Foto para o site" accept={PHOTO_RULES.types.join(",")} fileName={photoName} onPick={onPhoto} error={err.photo}
-                      help={`Foto quadrada (largura igual à altura), JPG, PNG ou WebP, até ${PHOTO_RULES.maxMB} MB, mínimo ${PHOTO_RULES.minPx} × ${PHOTO_RULES.minPx} px.`} />
+                      help={`JPG, PNG ou WebP, até ${PHOTO_RULES.maxMB} MB, mínimo ${PHOTO_RULES.minPx} × ${PHOTO_RULES.minPx} px. De preferência quadrada: se não for, ela é cortada ao centro.`} />
                   </div>
                 </div>
-                <PhotoPreview photo={photo} name={f.name} role={f.role} company={f.company} />
+                <PhotoPreview photo={photo} name={f.name} role={f.role} company={f.company} cropped={cropped} />
                 <TextArea className="s2" label="Mini bio" value={f.bio} onChange={(v) => set("bio", v)} max={L.bio} rows={5} error={err.bio}
                   placeholder="Quem você é, o que faz hoje e sobre o que gostaria de falar no SmartSummit."
                   help={`De ${L.bioMin} a ${L.bio} caracteres. Escreva em terceira pessoa, como vai aparecer no site.`} />
