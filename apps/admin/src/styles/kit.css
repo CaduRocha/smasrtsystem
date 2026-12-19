@@ -483,9 +483,19 @@
 @media (max-width: 1080px) { .site .shead--speaker .shead__right .sbtn { display: inline-flex; } }
 .site .shead__site-short { display: none; }
 @media (max-width: 520px) {
-  .site .shead--speaker .shead__right { gap: 12px; }
+  /* celular: logo menor e botões compactos, sem nada se sobrepor */
+  .site .shead--speaker .shead__in { gap: 12px; height: 60px; }
+  .site .shead--speaker .slogo svg { height: 30px; }
+  .site .shead--speaker .shead__right { gap: 14px; min-width: 0; }
+  .site .shead--speaker .shead__right .sbtn { padding: 0 14px; min-height: 36px; font-size: 14px; gap: 6px; white-space: nowrap; flex: none; }
+  .site .shead--speaker .shead__right .sbtn .ic { width: 16px; height: 16px; }
+  .site .shead__site { font-size: 14px; gap: 4px; flex: none; }
   .site .shead__site-long { display: none; }
   .site .shead__site-short { display: inline; }
+}
+@media (max-width: 360px) {
+  .site .shead--speaker .slogo svg { height: 26px; }
+  .site .shead--speaker .shead__right .sbtn { padding: 0 10px; }
 }
 
 /* Hero: foto quadrada sobre o degradê roxo → azul → verde da identidade */
@@ -584,8 +594,11 @@
   .site .kit-cube--lg { left: -6%; top: 52%; }
   .site .kit-cube--md { right: -2%; top: 18%; }
   .site .kit-cube--a, .site .kit-cube--b { display: none; }
-  .site .kit-arts, .site .kit-arts--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site .kit-arts .kit-art:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 70%; }
+  /* data do evento: ícone junto do texto, centralizado mesmo quando quebra a linha */
+  .site .kit-hero__ev { display: block; text-align: center; line-height: 1.6; }
+  .site .kit-hero__ev .ic { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+  /* artes: uma coluna só */
+  .site .kit-arts, .site .kit-arts--1, .site .kit-arts--2, .site .kit-arts--3 { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .site .kit-art__load { animation: none; } }
 

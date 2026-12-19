@@ -25,15 +25,13 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { speaker } = await load((await params).slug);
   if (!speaker) return { title: "Link não encontrado · SmartSummit 2027", robots: { index: false, follow: false } };
-  // Prévia do link (WhatsApp, LinkedIn, Facebook): arte do feed enviada pelo marketing ou a foto do palestrante
-  const feed = speaker.assets.find((a) => a.kind === "feed" && a.status === "aprovada" && a.mode === "upload" && a.url);
-  const image = feed?.url ?? speaker.photoUrl;
+  // Prévia do link (WhatsApp, LinkedIn, Facebook): a arte do palestrante, gerada em ./opengraph-image.tsx
   const title = `${speaker.name} no SmartSummit 2027`;
   const description = `${speaker.name} (${speaker.role} · ${speaker.company}) vai palestrar no SmartSummit 2027, dias 4 e 5 de março no ExpoRio, Rio de Janeiro.`;
   return {
     title, description, robots: { index: false, follow: false },
-    openGraph: { title, description, type: "profile", locale: "pt_BR", siteName: "SmartSummit 2027", ...(image ? { images: [{ url: image, alt: title }] } : {}) },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
+    openGraph: { title, description, type: "profile", locale: "pt_BR", siteName: "SmartSummit 2027" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

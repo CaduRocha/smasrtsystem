@@ -11,6 +11,8 @@ import { KitFooter, KitHeader } from "@/components/kit/chrome";
  * Nada aqui leva ao painel ou ao login: os links vão para o site oficial.
  */
 export const metadata: Metadata = {
+  // endereço absoluto da imagem da prévia do link (og:image)
+  metadataBase: new URL(process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.smartsummit.com.br"),
   title: { default: "Palestrante · SmartSummit 2027", template: "%s" },
   robots: { index: false, follow: false },
 };

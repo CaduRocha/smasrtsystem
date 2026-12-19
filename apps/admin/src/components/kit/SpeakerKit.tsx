@@ -114,8 +114,11 @@ export function SpeakerKit({ speaker: s, agenda, symplaUrl }: { speaker: Speaker
   };
 
   const enc = encodeURIComponent;
+  // WhatsApp monta a prévia com o PRIMEIRO link da mensagem: o link desta página vem antes do da Sympla,
+  // para a prévia mostrar a arte do palestrante (opengraph-image), e não a imagem da Sympla.
+  const waText = url ? `${url}\n\n${caption}` : caption;
   const share = [
-    { name: "WhatsApp", icon: "whatsapp-logo", href: `https://wa.me/?text=${enc(`${caption}\n\n${url}`)}` },
+    { name: "WhatsApp", icon: "whatsapp-logo", href: `https://wa.me/?text=${enc(waText)}` },
     { name: "LinkedIn", icon: "linkedin-logo", href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}` },
     { name: "Facebook", icon: "facebook-logo", href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
     { name: "X", icon: "x-logo", href: `https://twitter.com/intent/tweet?text=${enc(oneLine.slice(0, 220))}&url=${enc(url)}` },
@@ -201,7 +204,7 @@ export function SpeakerKit({ speaker: s, agenda, symplaUrl }: { speaker: Speaker
                   <span>{friends.code}</span><SIcon name="copy" />
                 </button>
                 <button type="button" className="sbtn sbtn--teal" onClick={() => copy(caption, "Mensagem com o cupom copiada. É só colar.")}><SIcon name="copy" />Copiar mensagem pronta</button>
-                <a className="sbtn sbtn--ghost" href={`https://wa.me/?text=${enc(caption)}`} target="_blank" rel="noreferrer"><SIcon name="whatsapp-logo" />Mandar no WhatsApp</a>
+                <a className="sbtn sbtn--ghost" href={`https://wa.me/?text=${enc(waText)}`} target="_blank" rel="noreferrer"><SIcon name="whatsapp-logo" />Mandar no WhatsApp</a>
                 <span className="kit-coupon__note">Vale na compra pela Sympla: o desconto aparece ao digitar o código no checkout.</span>
               </div>
             ) : (
