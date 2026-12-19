@@ -62,7 +62,7 @@ function PhotoPreview({ photo, name, role, company, cropped }: { photo: string |
         <figure className="pub__prev-item">
           <div className="pub__spk" aria-hidden>
             <div className="pub__spk-ph"><img src={src} alt="" /></div>
-            <div className="pub__spk-tx"><span className="pub__spk-n">{n}</span><span className="pub__spk-r">{c ? `${r} · ${c}` : r}</span></div>
+            <div className="pub__spk-tx"><span className="pub__spk-n">{n}</span><span className="pub__spk-r">{r}</span>{c && <span className="pub__spk-r">{`na ${c}`}</span>}</div>
           </div>
           <figcaption className="ds-text-backoffice-body-sm muted">No site, em Palestrantes</figcaption>
         </figure>
