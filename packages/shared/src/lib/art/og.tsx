@@ -1,14 +1,22 @@
 /**
  * Arte do palestrante gerada no SERVIDOR (next/og), para a prévia do link no WhatsApp, LinkedIn e Facebook.
  * Mesmo modelo, mesmas medidas e mesma fonte do render.ts (que roda no navegador com canvas):
- * a prévia do link mostra a mesma arte "quadrada" que o palestrante baixa no kit.
+ * a prévia do link mostra a mesma arte (feed ou quadrada) que o palestrante baixa no kit.
  */
 import { ImageResponse } from "next/og";
 import quadradaTpl from "./templates/quadrada.png";
+import feedTpl from "./templates/feed.png";
 import { LEXEND_EXA_300_TTF_B64, LEXEND_EXA_ASC, LEXEND_EXA_DESC, LEXEND_EXA_UPM, LEXEND_EXA_WIDTHS } from "./fonts/lexend-exa-300-ttf";
 
-// medidas do modelo quadrado em tamanho cheio (iguais às do render.ts)
-const FULL = 1080, TOP = 0, HB = 615, HOLE_X0 = 157, HOLE_X1 = 925;
+// medidas dos modelos em tamanho cheio (iguais às do render.ts)
+const FULL = 1080, HOLE_X0 = 157, HOLE_X1 = 925;
+const TPL = {
+  site: { src: quadradaTpl.src, H: 1080, TOP: 0, HB: 615 },
+  feed: { src: feedTpl.src, H: 1350, TOP: 155, HB: 885 },
+} as const;
+export type OgKind = keyof typeof TPL;
+/** Altura da prévia para uma largura `px`, mantendo a proporção do modelo. */
+export const ogHeight = (kind: OgKind, px: number) => Math.round(px * TPL[kind].H / FULL);
 const TEXT_X = 220, TEXT_W = 530;
 const NAME = { size: 51.5, min: 38, lineH: 56, firstBaseline: 95, lines: 2, track: -0.04 };
 const ROLE = { size: 26.3, min: 21, lineH: 29.5, gap: 56, lines: 3, track: -0.032 };
@@ -61,18 +69,25 @@ async function fetchBytes(url: string) {
 }
 
 /**
- * Gera a arte quadrada em `px` × `px`. `origin` é o endereço do próprio app (para ler o modelo em /_next/static).
- * Se o marketing enviou uma arte quadrada própria (`uploadedUrl`), usa ela.
+ * Gera a arte `kind` com `px` de largura (altura proporcional ao modelo).
+ * `origin` é o endereço do próprio app (para ler o modelo em /_next/static).
+ * Se o marketing enviou a arte editada desse formato no admin (`uploadedUrl`), usa ela.
  */
-export async function speakerOgImage({ name, role, company, photoUrl, uploadedUrl, origin, px = 600 }: {
-  name: string; role: string; company: string; photoUrl?: string; uploadedUrl?: string; origin: string; px?: number;
+export async function speakerOgImage({ kind = "feed", name, role, company, photoUrl, uploadedUrl, origin, px = 480 }: {
+  kind?: OgKind; name: string; role: string; company: string; photoUrl?: string; uploadedUrl?: string; origin: string; px?: number;
 }) {
-  const k = px / FULL;
+  const { src, TOP, HB } = TPL[kind];
+  const k = px / FULL, ph = ogHeight(kind, px);
   const fonts = [{ name: FAMILY, data: Buffer.from(LEXEND_EXA_300_TTF_B64, "base64"), weight: 300 as const, style: "normal" as const }];
   if (uploadedUrl) {
-    return new ImageResponse(<div style={{ display: "flex", width: px, height: px }}><img src={uploadedUrl} width={px} height={px} style={{ objectFit: "cover" }} alt="" /></div>, { width: px, height: px, fonts });
+    return new ImageResponse(
+      <div style={{ display: "flex", width: px, height: ph, background: "#000049" }}>
+        <img src={uploadedUrl} width={px} height={ph} style={{ width: px, height: ph, objectFit: "cover" }} alt="" />
+      </div>,
+      { width: px, height: ph, fonts },
+    );
   }
-  const tplUrl = quadradaTpl.src.startsWith("http") ? quadradaTpl.src : origin + quadradaTpl.src;
+  const tplUrl = src.startsWith("http") ? src : origin + src;
   const [tplBytes, photoBytes] = await Promise.all([fetchBytes(tplUrl), photoUrl ? fetchBytes(photoUrl) : Promise.resolve(null)]);
 
   // foto em "cover" no recorte, um pouco acima do centro (igual ao canvas)
@@ -100,15 +115,15 @@ export async function speakerOgImage({ name, role, company, photoUrl, uploadedUr
   }
 
   return new ImageResponse(
-    <div style={{ display: "flex", position: "relative", width: px, height: px, background: "#000049", fontFamily: FAMILY }}>
+    <div style={{ display: "flex", position: "relative", width: px, height: ph, background: "#000049", fontFamily: FAMILY }}>
       <div style={{ display: "flex", position: "absolute", left: hx * k, top: hy * k, width: hw * k, height: hh * k, overflow: "hidden", background: "#000049" }}>
         {photo && <img src={photo.src} alt="" width={photo.w * k} height={photo.h * k} style={{ position: "absolute", left: photo.x * k, top: photo.y * k, width: photo.w * k, height: photo.h * k }} />}
       </div>
-      {tplBytes && <img src={toDataUrl(tplBytes, "image/png")} alt="" width={px} height={px} style={{ position: "absolute", left: 0, top: 0, width: px, height: px }} />}
+      {tplBytes && <img src={toDataUrl(tplBytes, "image/png")} alt="" width={px} height={ph} style={{ position: "absolute", left: 0, top: 0, width: px, height: ph }} />}
       {texts.map((x, i) => (
         <div key={i} style={{ display: "flex", position: "absolute", left: TEXT_X * k, top: x.top * k, fontSize: x.size * k, lineHeight: `${x.lineH * k}px`, letterSpacing: x.sp * k, color: x.color, fontWeight: 300, whiteSpace: "nowrap" }}>{x.t}</div>
       ))}
     </div>,
-    { width: px, height: px, fonts },
+    { width: px, height: ph, fonts },
   );
 }
