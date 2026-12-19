@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { CURRENT_EVENT_ID, db } from "@/lib/data";
+import { CURRENT_EVENT_ID, publicDb as db } from "@/lib/data";
 import { speakerSlug } from "@/lib/coupons";
-import { SpeakerKit } from "@/components/site/SpeakerKit";
-import { PageHead } from "@/components/site/ui";
+import { SpeakerKit } from "@/components/kit/SpeakerKit";
+import { KitNotFound } from "@/components/kit/chrome";
 
 /** Link público do palestrante (PRD 7.5): artes aprovadas, compartilhar e cupom para os amigos. Fora do menu e sem indexação. */
 async function load(slug: string) {
@@ -24,7 +24,7 @@ async function load(slug: string) {
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { speaker } = await load((await params).slug);
-  if (!speaker) return { title: "Palestrante", robots: { index: false, follow: false } };
+  if (!speaker) return { title: "Link não encontrado · SmartSummit 2027", robots: { index: false, follow: false } };
   // Prévia do link (WhatsApp, LinkedIn, Facebook): arte do feed enviada pelo marketing ou a foto do palestrante
   const feed = speaker.assets.find((a) => a.kind === "feed" && a.status === "aprovada" && a.mode === "upload" && a.url);
   const image = feed?.url ?? speaker.photoUrl;
@@ -39,6 +39,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function SpeakerPublicPage({ params }: { params: Promise<{ slug: string }> }) {
   const d = await load((await params).slug);
-  if (!d.speaker) return <PageHead crumb="Palestrante" title="Link não encontrado" lead="Confira o endereço que você recebeu da equipe do SmartSummit ou fale com a gente." />;
+  if (!d.speaker) return <KitNotFound />;
   return <SpeakerKit speaker={d.speaker} agenda={d.agenda} symplaUrl={d.event.symplaUrl} />;
 }

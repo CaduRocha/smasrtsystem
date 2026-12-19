@@ -65,6 +65,7 @@ export const TABLES = {
   booths: { table: "booths", read: { price: num }, order: { column: "code", ascending: true } },
   tasks: { table: "tasks", cols: { start: "start_date" } },
   contacts: { table: "contacts", read: { createdAt: brDateTime }, write: { createdAt: drop }, order: { column: "created_at", ascending: false } },
+  leads: { table: "leads", read: { createdAt: brDateTime }, write: { createdAt: drop }, order: { column: "created_at", ascending: false } },
   notifications: { table: "notifications", cols: { at: "created_at", text: "body" }, read: { at: relative }, write: { at: drop } },
 } satisfies Record<string, TableDef>;
 export type TableKey = keyof typeof TABLES;

@@ -288,6 +288,22 @@ export interface Contact {
   createdAt: string;
 }
 
+/** Interesse enviado pelo site ("Seja patrocinador" / proposta de ingressos), tabela leads (função submit_lead). Só leitura no admin. */
+export interface Lead {
+  id: ID;
+  eventId: ID;
+  kind: "patrocinio" | "ingressos";
+  name: string;
+  company: string;
+  email: string;
+  phone: string;
+  /** Cota (ou oferta) escolhida no formulário; vazio = "Ainda não sei". */
+  interest: string;
+  message: string;
+  /** "dd/mm/aaaa hh:mm" (horário de Brasília). */
+  createdAt: string;
+}
+
 // ---------- Acesso ----------
 export const MODULES = [
   "dashboard",

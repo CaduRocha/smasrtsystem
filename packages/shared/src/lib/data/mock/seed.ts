@@ -11,7 +11,7 @@
  */
 import { freeCoupon, friendsCoupon } from "../../coupons";
 import type {
-  AppUser, Booth, Contact, EventEdition, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, Action, ModuleKey,
+  AppUser, Booth, Contact, EventEdition, Lead, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, Action, ModuleKey,
 } from "../types";
 import { MODULES, ACTIONS } from "../types";
 
@@ -27,7 +27,7 @@ export const events: EventEdition[] = [{
   startDate: "2027-03-04", endDate: "2027-03-05", venue: "ExpoRio Cidade Nova",
   address: "R. Beatriz Larragoiti Lucas, s/n · Cidade Nova", city: "Rio de Janeiro", state: "RJ",
   status: "vendas-abertas", siteUrl: "https://smartsummit.com.br",
-  symplaUrl: "https://www.sympla.com.br/evento/smartsummit-2027/0000000",
+  symplaUrl: "https://www.sympla.com.br/evento/smart-summit-2027/3645571",
   notes: "Edição comemorativa de 10 anos.", ticketGoal: 10000, revenueGoal: 6500000,
 }];
 
@@ -146,4 +146,10 @@ export const notifications: Notification[] = [
 // ---------- Contatos do site (formulário "Fale com a gente") ----------
 export const contacts: Contact[] = [
   { id: uid(18, 1), eventId: E, name: "Marina Costa", email: "marina.costa@exemplo.com", company: "Empresa Exemplo", message: "Gostaria de saber se haverá meia-entrada para estudantes.", tracking: { utm_source: "instagram", utm_campaign: "lancamento" }, status: "novo", createdAt: "10/12/2026 14:32" },
+];
+
+// ---------- Interesse em patrocínio (formulário "Seja patrocinador" do site) ----------
+export const leads: Lead[] = [
+  { id: uid(19, 1), eventId: E, kind: "patrocinio", name: "Rodrigo Alves", company: "Atlântica Investimentos", email: "rodrigo.alves@exemplo.com", phone: "(21) 99876-5432", interest: "Smart Pro", message: "Queremos entender as contrapartidas da cota e se há espaço para estande.", createdAt: "12/12/2026 10:05" },
+  { id: uid(19, 2), eventId: E, kind: "patrocinio", name: "Fernanda Luz", company: "Luz Seguros", email: "fernanda@exemplo.com", phone: "", interest: "", message: "", createdAt: "15/12/2026 18:40" },
 ];

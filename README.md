@@ -1,11 +1,12 @@
-# SmartSummit 2027 · Site + Backoffice
+# SmartSummit 2027 · Backoffice
 
-Monorepo com **duas aplicações Next.js 15** (App Router, React 19, TypeScript), cada uma no seu endereço, um pacote de código compartilhado e o banco Supabase.
+Monorepo com **uma aplicação Next.js 15** (App Router, React 19, TypeScript), o backoffice, um pacote de código compartilhado e o banco Supabase.
+
+O site oficial do evento é o WordPress em `https://www.smartsummit.com.br`: o site em Next saiu deste projeto. As páginas públicas que restaram (cadastro e link do palestrante) são servidas pelo próprio backoffice, sem login e sem nenhum link para o painel.
 
 | App | Pasta | Endereço de produção | Local |
 |---|---|---|---|
-| Site público | `apps/site` | `https://smartsummit.com.br` (domínio principal) | http://localhost:3000 |
-| Backoffice (+ formulário público `/seja-palestrante`) | `apps/admin` | `https://admin.smartsummit.com.br` | http://localhost:3001 |
+| Backoffice (+ páginas públicas `/seja-palestrante` e `/palestrante/[nome]`) | `apps/admin` | `https://admin.smartsummit.com.br` | http://localhost:3001 |
 | Código compartilhado | `packages/shared` | (não é publicado sozinho) | — |
 | Banco, Auth e arquivos | `supabase/` | projeto Supabase `smartsummit` | `npx supabase start` (opcional) |
 
@@ -50,7 +51,7 @@ Monorepo com **duas aplicações Next.js 15** (App Router, React 19, TypeScript)
 | Modo | Quando usar | Precisa de |
 |---|---|---|
 | **1. Demonstração** | **No dia a dia**, para mexer e testar telas. Os dados ficam em memória e nada é gravado. | Node.js |
-| **2. Conectado ao banco real** | De vez em quando, para conferir algo com os dados de verdade. Use com cuidado: o que você grava aparece no site. | Node.js + o banco criado ([Banco de dados](#banco-de-dados-no-supabase)) |
+| **2. Conectado ao banco real** | De vez em quando, para conferir algo com os dados de verdade. Use com cuidado: o que você grava vale para o banco real. | Node.js + o banco criado ([Banco de dados](#banco-de-dados-no-supabase)) |
 | **3. Banco local** (opcional) | Testar uma migração nova sem tocar no banco real | Node.js + Docker Desktop |
 
 **O Docker não é obrigatório.** Ele só serve para o modo 3.
@@ -113,29 +114,27 @@ npm install
 npm run dev
 ```
 
-Espere aparecer `Ready` duas vezes, uma para `[site ]` e outra para `[admin]`. Depois abra no navegador:
+Espere aparecer `Ready`. Depois abra no navegador:
 
 | O quê | Endereço | Acesso |
 |---|---|---|
-| Site público | http://localhost:3000 | aberto |
 | Backoffice | http://localhost:3001 | e-mail `ana.ribeiro@exemplo.com`, senha `smart2027` |
 | Cadastro de Palestrante (público) | http://localhost:3001/seja-palestrante | aberto |
+| Link do palestrante (público) | http://localhost:3001/palestrante/nome-do-palestrante | aberto |
 
 - A primeira página demora alguns segundos para compilar.
 - Para parar, aperte **Ctrl + C** no terminal.
 
 ### Passo 6. Modo 2: conectado ao banco real (quando precisar)
 
-Use só para conferir algo específico com os dados de verdade. **Tudo o que você criar, editar ou apagar aqui vale para o site publicado.**
+Use só para conferir algo específico com os dados de verdade. **Tudo o que você criar, editar ou apagar aqui vale para o banco real (e para os links públicos dos palestrantes).**
 
 1. Crie os arquivos de configuração a partir dos modelos:
    ```bash
    # Mac
-   cp apps/site/.env.example apps/site/.env.local
    cp apps/admin/.env.example apps/admin/.env.local
 
    # Windows (PowerShell)
-   copy apps\site\.env.example apps\site\.env.local
    copy apps\admin\.env.example apps\admin\.env.local
    ```
 2. Abra os dois `.env.local` no editor e preencha com os dados do projeto `smartsummit`. Eles ficam no painel do Supabase, em *Project Settings › Data API* e *API Keys*.
@@ -178,25 +177,23 @@ Endereços e comandos úteis:
 | `node` ou `npm` "não é reconhecido" | Reinstale o Node.js LTS e abra um terminal novo. |
 | PowerShell: "a execução de scripts foi desabilitada" | Rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e confirme com `S`. |
 | `npm install` falha com erro de rede ou certificado | Rede corporativa ou proxy. Tente em outra rede ou peça à TI o proxy do npm (`npm config set proxy …`). |
-| `Port 3000 is in use` (ou 3001) | Feche o outro terminal com `npm run dev` ou reinicie o computador. |
+| `Port 3001 is in use` | Feche o outro terminal com `npm run dev` ou reinicie o computador. |
 | Backoffice volta sempre para o login (modo 2 ou 3) | Confira a URL e a publishable key nos dois `.env.local`. No modo 3, confira se o `npx supabase start` está rodando. |
 | Login diz "E-mail ou senha incorretos" com a senha certa | O usuário não foi confirmado ou foi criado de outro jeito. No *SQL Editor*, rode `update auth.users set email_confirmed_at = now() where email = 'seu@email';`. Se ainda falhar, apague o usuário em *Authentication › Users* e crie de novo com **Auto Confirm User** marcado. |
 | Login diz "Seu e-mail ainda não tem acesso ao backoffice" | O login existe, mas não está ligado ao perfil. No *SQL Editor*, rode `update profiles p set auth_user_id = u.id, status = 'ativo' from auth.users u where lower(u.email) = lower(p.email) and p.auth_user_id is null;`. |
-| Site ou backoffice: `permission denied for table ...` | Falta aplicar a migração de permissões. Rode `npx supabase db push --linked` de novo e confirme com `Y`. |
+| Backoffice: `permission denied for table ...` | Falta aplicar a migração de permissões. Rode `npx supabase db push --linked` de novo e confirme com `Y`. |
 | `db push` diz `Target: local stack` e `failed to connect ... 127.0.0.1:54322` / "Make sure Docker is running" | Faltou ligar ao projeto da nuvem ou o `--linked`. Rode `npx supabase link --project-ref <Project-ID>` e depois `npx supabase db push --linked`. Não precisa de Docker. |
 | `db push` pede senha e dá erro | A senha pedida é a do banco (Database password), não a da sua conta. Se perdeu, gere outra em *Project Settings › Database › Reset database password*. |
 | `npx supabase start` diz que o Docker não está rodando | Abra o Docker Desktop e espere ele ficar "running". |
 | Mudei o `.env.local` e nada mudou | Pare com Ctrl + C e rode `npm run dev` de novo. |
-| Telas quebradas depois de atualizar o código | Rode `npm install` de novo. Se não resolver, apague `node_modules`, `apps/site/.next` e `apps/admin/.next` e instale outra vez. |
+| Telas quebradas depois de atualizar o código | Rode `npm install` de novo. Se não resolver, apague `node_modules` e `apps/admin/.next` e instale outra vez. |
 
 ### Comandos úteis
 
 ```bash
-npm run dev            # site em :3000 e backoffice em :3001
-npm run dev:site       # só o site
-npm run dev:admin      # só o backoffice
-npm run typecheck      # confere os tipos dos dois apps
-npm run build          # build de produção dos dois apps
+npm run dev            # backoffice em :3001 (com as páginas públicas)
+npm run typecheck      # confere os tipos
+npm run build          # build de produção
 npm run db:push        # aplica migrações novas no banco ligado
 npm run db:status      # mostra quais migrações o banco já tem
 npm run db:seed-sql    # gera de novo os arquivos de dados iniciais
@@ -299,7 +296,7 @@ O `.gitignore` já bloqueia os `.env*` e os backups com nome `backup-*.sql` e `d
 
 ## Banco de dados no Supabase
 
-Um projeto só, que serve o site e o backoffice. Nenhum passo precisa de Docker. Os comandos rodam na pasta do projeto.
+Um projeto só, que serve o backoffice. Nenhum passo precisa de Docker. Os comandos rodam na pasta do projeto.
 
 ### Parte 1. Criar o banco (uma vez)
 
@@ -364,7 +361,7 @@ O banco liga esse login ao seu perfil. As outras pessoas você convida pelo pró
 
 **8. Teste no seu computador com o banco real.** Veja a [Fase 1 do plano de ambientes](#fase-1-localhost-com-o-banco-real), com os modelos de `.env.local` prontos.
 
-**9. Publique o site e o backoffice** quando quiser: primeiro sem domínio ([Fase 2](#fase-2-online-sem-domínio-depois)), depois com o domínio ([Fase 3](#fase-3-domínio-oficial-depois)).
+**9. Publique o backoffice** quando quiser: primeiro sem domínio ([Fase 2](#fase-2-online-sem-domínio-depois)), depois com o domínio ([Fase 3](#fase-3-domínio-oficial-depois)).
 
 ### Parte 2. Mudanças no banco
 
@@ -393,18 +390,18 @@ São raras. Só acontecem quando uma funcionalidade nova precisa de tabela ou co
 
 Se um dia vocês quiserem um ambiente de testes separado, com banco e endereço próprios (`admin-hml.smartsummit.com.br`), o passo a passo está no [DEPLOY.md](DEPLOY.md#anexo-ambiente-de-homologação-opcional). Os arquivos já estão prontos:
 - `supabase/homologacao/01_dados_homologacao.sql`;
-- a faixa "Homologação" no site e no backoffice;
+- a faixa "Homologação" no backoffice;
 - a variável `NEXT_PUBLIC_APP_ENV`.
 
 ## Plano de ambientes por fase
 
-Dá para começar a testar com o banco real agora e deixar o site e o domínio para depois. Cada fase só acrescenta coisas: nada do que você fizer numa fase precisa ser desfeito na seguinte.
+Dá para começar a testar com o banco real agora e deixar o domínio para depois. Cada fase só acrescenta coisas: nada do que você fizer numa fase precisa ser desfeito na seguinte.
 
-| Fase | Quando | Site | Backoffice | Banco |
-|---|---|---|---|---|
-| **1. Localhost** | Agora | http://localhost:3000 | http://localhost:3001 | Supabase `smartsummit` |
-| **2. Online, sem domínio** | Quando quiser mostrar para outras pessoas | `https://<projeto-site>.vercel.app` | `https://<projeto-admin>.vercel.app` | o mesmo |
-| **3. Domínio oficial** | Na hora de divulgar | https://smartsummit.com.br | https://admin.smartsummit.com.br | o mesmo |
+| Fase | Quando | Backoffice | Banco |
+|---|---|---|---|
+| **1. Localhost** | Agora | http://localhost:3001 | Supabase `smartsummit` |
+| **2. Online, sem domínio** | Quando quiser mostrar para outras pessoas | `https://<projeto-admin>.vercel.app` | o mesmo |
+| **3. Domínio oficial** | Na hora de divulgar | https://admin.smartsummit.com.br | o mesmo |
 
 ### Fase 1. Localhost com o banco real
 
@@ -418,34 +415,20 @@ Desligue também "Allow new users to sign up", em *Sign In / Providers › Email
 
 Nesta fase, o SMTP pode esperar. O e-mail padrão do Supabase envia poucos e-mails por hora, o que basta para testar convites e "esqueci minha senha" algumas vezes.
 
-**2. Crie os dois `.env.local`** na pasta do projeto:
+**2. Crie o `.env.local`** na pasta do projeto:
 ```bash
 # Mac
-cp apps/site/.env.example apps/site/.env.local
 cp apps/admin/.env.example apps/admin/.env.local
 
 # Windows (PowerShell)
-copy apps\site\.env.example apps\site\.env.local
 copy apps\admin\.env.example apps\admin\.env.local
 ```
 
-Abra cada arquivo no editor, apague o conteúdo e cole o modelo abaixo. Troque o que está entre `< >` pelos dados do [item 3 da parte 1](#parte-1-criar-o-banco-uma-vez).
-
-`apps/site/.env.local`:
-```env
-NEXT_PUBLIC_APP_ENV=local
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_ADMIN_URL=http://localhost:3001
-NEXT_PUBLIC_SUPABASE_URL=https://<Project-ID>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key: sb_publishable_...>
-NEXT_PUBLIC_DATA_AUDIENCE=public
-NEXT_PUBLIC_EVENT_ID=00000000-0000-4000-8001-0000000007eb
-```
+Abra o arquivo no editor, apague o conteúdo e cole o modelo abaixo. Troque o que está entre `< >` pelos dados do [item 3 da parte 1](#parte-1-criar-o-banco-uma-vez).
 
 `apps/admin/.env.local`:
 ```env
 NEXT_PUBLIC_APP_ENV=local
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_ADMIN_URL=http://localhost:3001
 NEXT_PUBLIC_SUPABASE_URL=https://<Project-ID>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key: sb_publishable_...>
@@ -453,7 +436,7 @@ NEXT_PUBLIC_EVENT_ID=00000000-0000-4000-8001-0000000007eb
 SUPABASE_SERVICE_ROLE_KEY=<secret key: sb_secret_...>
 ```
 
-- A secret key vai **só** no arquivo do admin.
+- A secret key fica só no servidor: nunca em variável `NEXT_PUBLIC_`.
 - Os `.env.local` nunca vão para o Git. O `.gitignore` já impede isso.
 
 **3. Rode e teste.**
@@ -463,22 +446,21 @@ npm run dev
 
 - [ ] http://localhost:3001 manda para o login, e você entra com o usuário do item 6 da parte 1.
 - [ ] O selo "Protótipo · dados fictícios" **não** aparece no topo. Se aparecer, o app não leu o `.env.local`: pare com Ctrl + C e rode `npm run dev` de novo.
-- [ ] Cadastre um palestrante de teste, confirme e publique. Em até 1 minuto, ele aparece em http://localhost:3000/palestrantes.
+- [ ] Cadastre um palestrante de teste com foto e confirme. O link público dele (botão "Copiar link" em *Palestrantes*) abre em http://localhost:3001/palestrante/nome-do-palestrante, sem login.
 - [ ] Abra http://localhost:3001/seja-palestrante em outra janela anônima, envie um cadastro com foto e veja se ele chega em *Palestrantes*.
 - [ ] Convide um usuário em *Usuários*. O e-mail chega, e o link volta para `localhost:3001/login`.
 - [ ] No fim, apague os dados de teste pelo backoffice.
 
-**Atenção:** nesta fase, o seu computador grava direto no banco real. É o mesmo banco que o site vai usar depois.
+**Atenção:** nesta fase, o seu computador grava direto no banco real. É o mesmo banco que a versão publicada usa.
 
 ### Fase 2. Online, sem domínio (depois)
 
-1. **Vercel:** crie os dois projetos como no [DEPLOY.md, seção B3](DEPLOY.md#b3-dois-projetos-na-vercel), item 1, mas **sem** adicionar domínio. A Vercel dá um endereço `https://<nome-do-projeto>.vercel.app` para cada projeto. Anote os dois.
+1. **Vercel:** crie o projeto como no [DEPLOY.md, seção B3](DEPLOY.md#b3-projeto-na-vercel), item 1, mas **sem** adicionar domínio. A Vercel dá um endereço `https://<nome-do-projeto>.vercel.app`. Anote.
 2. **Variáveis na Vercel:** cadastre as mesmas da tabela B3, com estas diferenças:
 
    | Variável | Valor na fase 2 |
    |---|---|
    | `NEXT_PUBLIC_APP_ENV` | `homologacao`: fica fora do Google e mostra a faixa "ambiente de teste" |
-   | `NEXT_PUBLIC_SITE_URL` | o endereço `.vercel.app` do site |
    | `NEXT_PUBLIC_ADMIN_URL` | o endereço `.vercel.app` do backoffice |
 
 3. **Supabase, em *Authentication › URL Configuration*:**
@@ -488,13 +470,12 @@ npm run dev
 
 ### Fase 3. Domínio oficial (depois)
 
-1. **Vercel:** em *Settings › Domains* de cada projeto, adicione `smartsummit.com.br` (e `www`) no site e `admin.smartsummit.com.br` no backoffice. Depois crie no DNS os registros que a Vercel mostrar.
-2. **Variáveis na Vercel**, nos dois projetos:
+1. **Vercel:** em *Settings › Domains*, adicione `admin.smartsummit.com.br`. Depois crie no DNS o registro que a Vercel mostrar. (O domínio principal, `www.smartsummit.com.br`, é do WordPress e não muda.)
+2. **Variáveis na Vercel:**
    - `NEXT_PUBLIC_APP_ENV` = `producao`;
-   - `NEXT_PUBLIC_SITE_URL` = `https://smartsummit.com.br`;
    - `NEXT_PUBLIC_ADMIN_URL` = `https://admin.smartsummit.com.br`.
 
-   Depois, em *Deployments*, clique em **⋯ › Redeploy** nos dois projetos. Variáveis que começam com `NEXT_PUBLIC_` só valem depois de um novo deploy.
+   Depois, em *Deployments*, clique em **⋯ › Redeploy**. Variáveis que começam com `NEXT_PUBLIC_` só valem depois de um novo deploy.
 3. **Supabase:**
    - troque a Site URL por `https://admin.smartsummit.com.br`;
    - acrescente `https://admin.smartsummit.com.br/login` nas Redirect URLs.
@@ -505,27 +486,25 @@ npm run dev
 
 ```
 apps/
-  site/                       smartsummit.com.br
-    src/app/                  /, /sobre, /palestrantes, /programacao, /patrocinadores, /inscricoes, /palestrante/[slug]
-    src/components/site/      header/footer, seções, kit de divulgação do palestrante
   admin/                      admin.smartsummit.com.br
     src/app/login/            /login (público)
     src/app/seja-palestrante/ /seja-palestrante (formulário público, sem login)
+    src/app/palestrante/      /palestrante/[nome] (link de divulgação do palestrante, público, sem login)
+    src/components/kit/       kit de divulgação do palestrante (identidade do site, styles/kit.css)
     src/app/(painel)/         /, /eventos, /palestrantes, /palestras, /patrocinadores, /palcos,
                               /programacao, /vendas, /camarotes, /tarefas, /usuarios, /usuarios/perfis
     src/app/api/invite/       convite de usuário (Supabase Auth, chave de serviço só no servidor)
-    src/middleware.ts         login obrigatório (exceto /login e /seja-palestrante)
+    src/middleware.ts         login obrigatório (exceto /login, /seja-palestrante e /palestrante/...)
     src/lib/spreadsheet.ts    leitura de XLSX/CSV da importação
 packages/
   shared/src/
     lib/data/                 DataSource (contrato), tipos, mock em memória + seed, supabase/ (cliente, adaptador, mapeamento)
     lib/auth.ts               login, sessão, recuperação de senha e convite
     lib/art/                  gerador das artes do palestrante (feed, stories, site)
-    lib/urls.ts               siteUrl() / adminUrl(): links entre os dois apps
+    lib/urls.ts               siteUrl() (site oficial) / adminUrl() (backoffice e páginas públicas)
     components/ds/            componentes do DS HubSmart
     styles/ds/                tokens.css, base.css, hubsmart.css
 scripts/
-  dev.mjs                     npm run dev: sobe site e backoffice juntos (Windows, Mac, Linux)
   gen-seed-sql.mjs            npm run db:seed-sql
 .github/workflows/            migrações automáticas ao enviar para a main (opcional)
 supabase/
@@ -537,20 +516,20 @@ supabase/
 spa/                          versões de página única para os artefatos do protótipo
 ```
 
-Nos dois apps, `@/…` procura primeiro em `apps/<app>/src` e depois em `packages/shared/src` (veja `paths` no `tsconfig.json` de cada app; `experimental.externalDir` no `next.config.ts`).
+No app, `@/…` procura primeiro em `apps/admin/src` e depois em `packages/shared/src` (veja `paths` no `tsconfig.json`; `experimental.externalDir` no `next.config.ts`).
 
 ## Fora do escopo desta fase (PRD 2.3)
 
-- **Financeiro** e **CRM/Leads** (pipeline e contatos): fora do backoffice. Os pedidos do "Seja patrocinador" ficam na tabela `leads` e viram notificação.
+- **Financeiro** e **CRM/Leads** (pipeline): fora do backoffice. Os pedidos de patrocínio que chegam pela função `submit_lead` ficam na tabela `leads`, aparecem em *Patrocinadores › Leads* e viram notificação.
 - **Busca de páginas** no header do backoffice: removida.
 
 ## Versões de página única (artefatos do protótipo)
 
 ```bash
-SPA_SITE_URL=<url do artefato do site> SPA_ADMIN_URL=<url do artefato do backoffice> npm run spa
+SPA_ADMIN_URL=<url do artefato do backoffice> npm run spa
 ```
 
-Gera `spa-dist/site` e `spa-dist/admin`, com navegação por hash (`#palestrantes`, `#usuarios-perfis`, `#login`) e os links cruzados apontando para os artefatos.
+Gera `spa-dist/admin`, com navegação por hash (`#palestrantes`, `#usuarios-perfis`, `#login`).
 
 Os artefatos sempre usam os dados de exemplo em memória. Login de demonstração: `ana.ribeiro@exemplo.com` e senha `smart2027`.
 

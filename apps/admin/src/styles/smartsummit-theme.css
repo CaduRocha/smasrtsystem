@@ -186,14 +186,20 @@
 [data-ds-brand="smartsummit"] .menu.is-collapsed .msec { background: var(--m-line); }
 
 /* ---------- Formulário público "Seja palestrante" (rota pública do backoffice) ---------- */
-[data-ds-produto="hubsmart"] .pub { min-height: 100vh; display: flex; flex-direction: column; background: var(--color-neutral-bg); color: var(--color-neutral-text); }
-[data-ds-produto="hubsmart"] .pub__bar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(5vw, 20px); background: var(--ss-navy); position: relative; }
+/* fundo: o mesmo degradê do topo da página do palestrante no site, sem os elementos (fixo atrás da página toda) */
+[data-ds-produto="hubsmart"] .pub { min-height: 100vh; display: flex; flex-direction: column; color: var(--color-neutral-text);
+  background:
+    radial-gradient(55% 70% at 58% 108%, rgba(0, 170, 160, .95) 0%, rgba(0, 170, 160, 0) 70%),
+    radial-gradient(45% 75% at 100% 0%, #090a55 0%, rgba(9, 10, 85, 0) 70%),
+    linear-gradient(118deg, #5a079f 0%, #4a2f9c 32%, #2c4a9c 58%, #13307f 82%, #0a1462 100%);
+  background-color: #13307f; background-attachment: fixed; }
+[data-ds-produto="hubsmart"] .pub__bar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(5vw, 20px); background: rgba(0, 0, 73, .35); position: relative; }
 [data-ds-produto="hubsmart"] .pub__bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ss-gradient); }
 [data-ds-produto="hubsmart"] .pub__logo img { height: 34px; width: auto; display: block; }
 [data-ds-produto="hubsmart"] .pub__site { display: inline-flex; align-items: center; gap: var(--space-100); color: #fff; text-decoration: none; opacity: .85; }
 [data-ds-produto="hubsmart"] .pub__site:hover { opacity: 1; text-decoration: underline; }
 [data-ds-produto="hubsmart"] .pub__site .i { color: var(--ss-green); }
-[data-ds-produto="hubsmart"] .pub__hero { background: radial-gradient(80% 120% at 100% 0%, rgba(78, 0, 142, .9), transparent 65%), var(--ss-navy); color: #fff; padding: 48px max(5vw, 20px) 96px; }
+[data-ds-produto="hubsmart"] .pub__hero { background: none; color: #fff; padding: 48px max(5vw, 20px) 96px; }
 [data-ds-produto="hubsmart"] .pub__in { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-400); }
 [data-ds-produto="hubsmart"] .pub__eyebrow { color: var(--ss-green); }
 [data-ds-produto="hubsmart"] .pub__title { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: 600; }
@@ -223,12 +229,28 @@
 [data-ds-produto="hubsmart"] .pub__done h2, [data-ds-produto="hubsmart"] .pub__done p { margin: 0; }
 [data-ds-produto="hubsmart"] .pub__done-ic { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--color-success-bg-surface); color: var(--color-success-icon); }
 [data-ds-produto="hubsmart"] .pub__proto { padding: var(--space-200) var(--space-300); border-radius: var(--radius-control); background: var(--color-neutral-bg-subtle); font-family: var(--font-family-mono); }
-[data-ds-produto="hubsmart"] .pub__foot { margin-top: auto; padding: var(--space-500) max(5vw, 20px); text-align: center; color: var(--color-neutral-text-secondary); border-top: 1px solid var(--color-neutral-border-subtle); }
-[data-ds-produto="hubsmart"] .pub__foot a { color: var(--color-primary-text); }
+[data-ds-produto="hubsmart"] .pub__foot { margin-top: auto; padding: var(--space-500) max(5vw, 20px); text-align: center; color: rgba(255, 255, 255, .75); border-top: 1px solid rgba(255, 255, 255, .14); }
+[data-ds-produto="hubsmart"] .pub__foot a { color: #fff; }
+/* pré-visualização da foto: card do site + arte do feed */
+[data-ds-produto="hubsmart"] .pub__prev { display: flex; flex-direction: column; gap: var(--space-400); padding: var(--space-500); border-radius: var(--radius-surface); background: var(--color-neutral-bg-subtle); border: 1px solid var(--color-neutral-border-subtle); }
+[data-ds-produto="hubsmart"] .pub__prev-h { display: flex; flex-direction: column; gap: var(--space-100); }
+[data-ds-produto="hubsmart"] .pub__prev-h b { display: inline-flex; align-items: center; gap: var(--space-100); }
+[data-ds-produto="hubsmart"] .pub__prev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: var(--space-500); align-items: start; }
+[data-ds-produto="hubsmart"] .pub__prev-item { margin: 0; display: flex; flex-direction: column; gap: var(--space-200); }
+[data-ds-produto="hubsmart"] .pub__spk { display: flex; flex-direction: column; border-radius: 0; overflow: hidden; background: #4b12b8; color: #fff; font-family: "Lexend", var(--font-family-sans, sans-serif); }
+[data-ds-produto="hubsmart"] .pub__spk-ph { aspect-ratio: 1; }
+[data-ds-produto="hubsmart"] .pub__spk-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+[data-ds-produto="hubsmart"] .pub__spk-tx { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 18px; min-height: 88px; }
+[data-ds-produto="hubsmart"] .pub__spk-n { color: #46e3cc; font-weight: 500; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+[data-ds-produto="hubsmart"] .pub__spk-r { font-size: 12.5px; line-height: 1.4; color: rgba(255, 255, 255, .86); overflow-wrap: anywhere; }
+[data-ds-produto="hubsmart"] .pub__art { aspect-ratio: 1080 / 1350; border-radius: 0; overflow: hidden; background: #000049; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0, 0, 73, .18); }
+[data-ds-produto="hubsmart"] .pub__art img { width: 100%; height: 100%; display: block; }
 @media (max-width: 720px) {
   [data-ds-produto="hubsmart"] .pub__steps { grid-template-columns: minmax(0, 1fr); }
   [data-ds-produto="hubsmart"] .pub__card { padding: var(--space-400); }
   [data-ds-produto="hubsmart"] .pub__main { margin-top: -48px; }
   [data-ds-produto="hubsmart"] .pub__photorow { flex-direction: column; align-items: flex-start; }
   [data-ds-produto="hubsmart"] .pub__photorow .grow { width: 100%; }
+  [data-ds-produto="hubsmart"] .pub__prev { padding: var(--space-400); }
+  [data-ds-produto="hubsmart"] .pub__prev-grid { gap: var(--space-300); }
 }

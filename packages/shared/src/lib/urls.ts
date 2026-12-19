@@ -1,10 +1,10 @@
 /**
- * Endereços dos dois apps (configurados por variável de ambiente em cada projeto na Vercel):
- *   NEXT_PUBLIC_SITE_URL  = https://smartsummit.com.br        (site público, domínio principal)
- *   NEXT_PUBLIC_ADMIN_URL = https://admin.smartsummit.com.br  (backoffice, endereço próprio)
+ * Endereços:
+ *   site oficial (WordPress)  = https://www.smartsummit.com.br (fixo: o site em Next saiu do projeto)
+ *   NEXT_PUBLIC_ADMIN_URL     = https://admin.smartsummit.com.br (backoffice e páginas públicas do palestrante)
  * NEXT_PUBLIC_HASH_ROUTES=1 só na versão de página única do protótipo (rotas viram #nome).
  */
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://smartsummit.com.br").replace(/\/$/, "");
+const SITE = "https://www.smartsummit.com.br";
 const ADMIN = (process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://admin.smartsummit.com.br").replace(/\/$/, "");
 const HASH = process.env.NEXT_PUBLIC_HASH_ROUTES === "1";
 
@@ -14,7 +14,7 @@ const join = (base: string, path: string) => {
   return `${base}#${name || "inicio"}`;
 };
 
-/** Link para uma página do site público, a partir do backoffice. */
-export const siteUrl = (path = "/") => join(SITE, path);
-/** Link para uma página do backoffice, a partir do site público. */
+/** Link para o site oficial do evento (WordPress). */
+export const siteUrl = (path = "/") => SITE + (path.startsWith("/") ? path : `/${path}`);
+/** Link para uma página do admin: painel ou páginas públicas (/seja-palestrante, /palestrante/[nome]). */
 export const adminUrl = (path = "/") => join(ADMIN, path);

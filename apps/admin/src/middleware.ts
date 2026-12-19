@@ -5,7 +5,8 @@ import { createServerClient } from "@supabase/ssr";
  * Login obrigatório no backoffice (PRD 2.3 e 21), exceto nas rotas públicas.
  * Só age quando o Supabase está configurado; no protótipo (sem variáveis) deixa passar.
  */
-const PUBLIC = ["/login", "/seja-palestrante"];
+// /seja-palestrante e /palestrante/[nome] são páginas públicas: abrem sem login e não levam ao painel.
+const PUBLIC = ["/login", "/seja-palestrante", "/palestrante"];
 
 export async function middleware(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

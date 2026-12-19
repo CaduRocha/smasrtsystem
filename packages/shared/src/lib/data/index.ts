@@ -13,6 +13,8 @@ import { createSupabaseDataSource } from "./supabase";
 
 export const IS_MOCK = !SUPABASE_ENABLED;
 export const db: DataSource = IS_MOCK ? mockDataSource : createSupabaseDataSource(process.env.NEXT_PUBLIC_DATA_AUDIENCE === "public" ? "public" : "team");
+/** Leitura pública (views sem dados pessoais), para as páginas públicas servidas pelo admin, como o link do palestrante. */
+export const publicDb: DataSource = IS_MOCK ? mockDataSource : createSupabaseDataSource("public");
 
 /** Edição atual (site e formulário público). No banco, o seed usa o mesmo UUID; dá para trocar por variável. */
 export const CURRENT_EVENT_ID = process.env.NEXT_PUBLIC_EVENT_ID || MOCK_EVENT_ID;

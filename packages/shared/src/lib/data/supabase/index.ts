@@ -96,7 +96,7 @@ export function createSupabaseDataSource(audience: "public" | "team"): DataSourc
   return {
     events: r("events"), speakers: r("speakers"), tracks: r("tracks"), talks: r("talks"), stages: r("stages"), sessions: r("sessions"),
     sponsorCategories: r("sponsorCategories"), sponsors: r("sponsors"), ticketCategories: r("ticketCategories"), ticketSales: r("ticketSales"),
-    ticketImports: r("ticketImports"), booths: r("booths"), tasks: r("tasks"), notifications: r("notifications"), roles: r("roles"), users: r("users"), contacts: r("contacts"),
+    ticketImports: r("ticketImports"), booths: r("booths"), tasks: r("tasks"), notifications: r("notifications"), roles: r("roles"), users: r("users"), contacts: r("contacts"), leads: r("leads"),
 
     async submitSpeakerApplication(input) {
       const { data, error } = await getSupabase().rpc("submit_speaker_application", { p: input });

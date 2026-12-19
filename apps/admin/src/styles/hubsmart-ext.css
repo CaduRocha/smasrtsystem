@@ -474,4 +474,38 @@
 [data-ds-produto="hubsmart"] .arts__bulk { margin-left: auto; gap: var(--space-200); }
 [data-ds-produto="hubsmart"] a.aib { text-decoration: none; }
 [data-ds-produto="hubsmart"] .coupon { gap: var(--space-300); }
+/* Cupom Sympla do palestrante: cartão com o fluxo gerar → criar na Sympla → marcar */
+[data-ds-produto="hubsmart"] .cpn { display: flex; flex-direction: column; gap: var(--space-300); padding: var(--space-400); border-radius: var(--radius-surface); border: 1px solid var(--color-neutral-border); background: var(--color-neutral-bg-surface); }
+[data-ds-produto="hubsmart"] .cpn.is-active { border-color: var(--color-success-border, var(--color-neutral-border)); }
+[data-ds-produto="hubsmart"] .cpn--empty { flex-direction: row; align-items: center; gap: var(--space-300); border-style: dashed; background: var(--color-neutral-bg-subtle); }
+[data-ds-produto="hubsmart"] .cpn__tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-050, 2px); }
+[data-ds-produto="hubsmart"] .cpn__h { display: flex; align-items: center; gap: var(--space-200); }
+[data-ds-produto="hubsmart"] .cpn__h .grow { flex: 1; min-width: 0; }
+[data-ds-produto="hubsmart"] .cpn__ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-primary-50); color: var(--brand-primary-700); }
+[data-ds-produto="hubsmart"][data-ds-theme="dark"] .cpn__ic { background: var(--brand-primary-a16); color: var(--brand-primary-200); }
+[data-ds-produto="hubsmart"] .cpn__code { display: flex; align-items: center; justify-content: space-between; gap: var(--space-300); padding: var(--space-200) var(--space-200) var(--space-200) var(--space-400); border-radius: var(--radius-control); border: 1px dashed var(--color-neutral-border); background: var(--color-neutral-bg-subtle); }
+[data-ds-produto="hubsmart"] .cpn__code .code { font-family: var(--font-family-mono); font-size: 18px; font-weight: 600; letter-spacing: .04em; overflow-wrap: anywhere; }
+[data-ds-produto="hubsmart"] .cpn__rules { margin: 0; display: grid; grid-template-columns: auto auto 1fr; gap: var(--space-200) var(--space-500); }
+[data-ds-produto="hubsmart"] .cpn__rules div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+[data-ds-produto="hubsmart"] .cpn__rules dt { color: var(--color-neutral-text-secondary); }
+[data-ds-produto="hubsmart"] .cpn__rules dd { margin: 0; }
+[data-ds-produto="hubsmart"] .cpn__steps { margin: 0; padding: var(--space-300) var(--space-300) var(--space-300) calc(var(--space-300) + 18px); border-radius: var(--radius-control); background: var(--color-caution-bg-surface, var(--color-neutral-bg-subtle)); display: flex; flex-direction: column; gap: var(--space-100); }
+[data-ds-produto="hubsmart"] .cpn__acts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-200); }
+[data-ds-produto="hubsmart"] .cpn__acts .grow { flex: 1; min-width: 180px; }
+[data-ds-produto="hubsmart"] .cpn__custom { display: grid; gap: var(--space-300); padding-top: var(--space-300); border-top: 1px solid var(--color-neutral-border-subtle); }
+[data-ds-produto="hubsmart"] .cpn__custom .s2 { grid-column: 1 / -1; }
+[data-ds-produto="hubsmart"] .cpn__regen { display: flex; align-items: flex-end; padding-bottom: 22px; }
+[data-ds-produto="hubsmart"] .cpn__warn, [data-ds-produto="hubsmart"] .cpn__err { display: inline-flex; gap: var(--space-100); align-items: center; }
+[data-ds-produto="hubsmart"] .cpn__warn { color: var(--color-caution-text); }
+[data-ds-produto="hubsmart"] .cpn__err { color: var(--color-critical-text); }
+@media (max-width: 560px) {
+  [data-ds-produto="hubsmart"] .cpn__rules { grid-template-columns: 1fr 1fr; }
+  [data-ds-produto="hubsmart"] .cpn__rules div:last-child { grid-column: 1 / -1; }
+  [data-ds-produto="hubsmart"] .cpn--empty { flex-wrap: wrap; }
+}
 [data-ds-produto="hubsmart"] .coupon .code, [data-ds-produto="hubsmart"] .file .code { font-family: var(--font-family-mono); letter-spacing: .02em; }
+
+/* Patrocinador: prévia do logo no formulário */
+[data-ds-produto="hubsmart"] .logo-pick { flex: none; width: 160px; height: 96px; border-radius: var(--radius-surface); border: 1px solid var(--color-neutral-border); background: #fff; display: grid; place-items: center; padding: var(--space-300); box-sizing: border-box; }
+[data-ds-produto="hubsmart"] .logo-pick img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+@media (max-width: 560px) { [data-ds-produto="hubsmart"] .logo-pick { width: 120px; height: 72px; } }

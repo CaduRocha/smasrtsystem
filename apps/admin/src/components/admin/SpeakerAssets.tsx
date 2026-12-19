@@ -8,7 +8,7 @@ import { StatusTag } from "./status";
 export const ASSET_KINDS: { kind: AssetKind; short: string; label: string; size: string; ratio: string }[] = [
   { kind: "feed", short: "Feed", label: "Arte do feed", size: "1080 × 1350 px", ratio: "4 / 5" },
   { kind: "stories", short: "Stories", label: "Arte dos stories", size: "1080 × 1920 px", ratio: "9 / 16" },
-  { kind: "site", short: "Site", label: "Arte do site", size: "1200 × 1200 px", ratio: "1 / 1" },
+  { kind: "site", short: "Site", label: "Arte do site", size: "1080 × 1080 px", ratio: "1 / 1" },
 ];
 export const ASSET_STATUS_LABEL: Record<AssetStatus, string> = { pendente: "Pendente", gerada: "Gerada", aprovada: "Aprovada" };
 export const assetOf = (s: Speaker, kind: AssetKind): SpeakerAsset => s.assets.find((a) => a.kind === kind) ?? { kind, status: "pendente", mode: "auto" };

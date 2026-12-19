@@ -8,7 +8,7 @@
  * trocar a exportação em `src/lib/data/index.ts`. As interfaces não mudam.
  */
 import type {
-  AppUser, Booth, EventEdition, Contact, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, ID,
+  AppUser, Booth, EventEdition, Contact, Lead, Notification, Role, Session, Speaker, Sponsor, SponsorCategory, Stage, Talk, Task, TicketCategory, TicketImport, TicketSale, Track, ID,
 } from "./types";
 
 export type Query<T> = Partial<Pick<T, Extract<keyof T, string>>>;
@@ -41,6 +41,8 @@ export interface DataSource {
   notifications: Repository<Notification>;
   /** Mensagens do formulário de contato do site (só leitura e mudança de status). */
   contacts: Repository<Contact>;
+  /** Interesses enviados pelo site (patrocínio e propostas de ingressos). Só leitura: a tabela não aceita edição. */
+  leads: Repository<Lead>;
   roles: Repository<Role>;
   users: Repository<AppUser>;
 

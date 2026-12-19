@@ -24,6 +24,7 @@ export const mockDataSource: DataSource = {
   tasks: memoryRepo(seed.tasks, "ta"),
   notifications,
   contacts: memoryRepo(seed.contacts, "ct"),
+  leads: memoryRepo(seed.leads, "ld"),
   roles: memoryRepo(seed.roles, "rl"),
   users: memoryRepo(seed.users, "us"),
 
@@ -57,6 +58,7 @@ export const mockDataSource: DataSource = {
     return ref;
   },
   async submitLead(p) {
+    await mockDataSource.leads.create({ ...p, createdAt: new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }).slice(0, 17).replace(",", "") });
     await notifications.create({ eventId: p.eventId, at: "agora", kind: "sistema", title: p.kind === "patrocinio" ? "Novo interesse em patrocínio" : "Pedido de proposta de ingressos", text: `${p.name} (${p.company}) · ${p.interest || "sem cota definida"} · ${p.email}`, read: false, href: "/patrocinadores" });
   },
 };

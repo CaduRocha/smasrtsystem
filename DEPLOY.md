@@ -1,11 +1,10 @@
 # Como subir o SmartSummit (localhost e produção)
 
-Dois apps Next.js no mesmo repositório, um banco Supabase:
+Um app Next.js (o backoffice) e um banco Supabase. O site oficial do evento é o WordPress em https://www.smartsummit.com.br: o site em Next saiu deste projeto.
 
 | App | Pasta | Produção | Local |
 |---|---|---|---|
-| Site público | `apps/site` | https://smartsummit.com.br | http://localhost:3000 |
-| Backoffice (inclui o formulário público "Cadastro de Palestrante") | `apps/admin` | https://admin.smartsummit.com.br | http://localhost:3001 |
+| Backoffice (inclui as páginas públicas "Cadastro de Palestrante" e o link do palestrante) | `apps/admin` | https://admin.smartsummit.com.br | http://localhost:3001 |
 | Banco, Auth e arquivos | `supabase/` | projeto Supabase `smartsummit` | Supabase local (Docker, opcional) |
 
 Avaliação do banco e decisões: `docs/BANCO.md`.
@@ -38,7 +37,7 @@ npm install
 npm run dev
 ```
 
-- O site abre em http://localhost:3000 e o backoffice em http://localhost:3001.
+- O backoffice abre em http://localhost:3001.
 - Login: `ana.ribeiro@exemplo.com`, senha `smart2027`.
 - Nada é gravado: recarregar a página volta aos dados de exemplo.
 
@@ -54,13 +53,12 @@ npm run dev
    - No fim, mostra a **API URL**, a **publishable key** e a **secret key**. Para ver de novo: `npx supabase status`.
 3. Crie os arquivos de ambiente a partir dos exemplos:
    ```bash
-   cp apps/site/.env.example apps/site/.env.local
    cp apps/admin/.env.example apps/admin/.env.local
    ```
-   - Cole a publishable key nos dois arquivos (`NEXT_PUBLIC_SUPABASE_ANON_KEY`).
-   - Cole a secret key só no `.env.local` do admin (`SUPABASE_SERVICE_ROLE_KEY`).
+   - Cole a publishable key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+   - Cole a secret key (`SUPABASE_SERVICE_ROLE_KEY`).
    - A URL local já vem preenchida: `http://127.0.0.1:54321`.
-4. Rode os apps:
+4. Rode o app:
    ```bash
    npm run dev
    ```
@@ -85,9 +83,9 @@ Comandos do dia a dia:
 
 ## B. Produção
 
-Um projeto no Supabase e dois projetos na Vercel (site e backoffice), todos publicando da branch `main`.
+Um projeto no Supabase e um projeto na Vercel (backoffice), publicando da branch `main`.
 
-> **Ordem: primeiro o banco, depois a Vercel.** O site lê o banco durante o build.
+> **Ordem: primeiro o banco, depois a Vercel.**
 
 ### B1. Código no GitHub
 
@@ -103,60 +101,52 @@ Passo a passo no [README](README.md#parte-1-criar-o-banco-uma-vez), seção "Ban
 | `supabase/producao/01_configuracao.sql` | Configuração do evento, sem dados de exemplo. Rode uma vez no *SQL Editor*. |
 | `supabase/seed.sql` | Só para o banco local (modo 3): dados de exemplo e login de demonstração. |
 
-### B3. Dois projetos na Vercel
+### B3. Projeto na Vercel
 
 > **Sem domínio ainda?** Publique primeiro nos endereços `.vercel.app`, com `NEXT_PUBLIC_APP_ENV=homologacao`, e troque para o domínio depois. O passo a passo está no README, em [Plano de ambientes por fase](README.md#plano-de-ambientes-por-fase).
 
-1. Em https://vercel.com, vá em *Add New › Project* e importe o repositório `smartsummit` **duas vezes**:
+1. Em https://vercel.com, vá em *Add New › Project* e importe o repositório `smartsummit`:
 
    | Projeto | Root Directory | Domínio |
    |---|---|---|
-   | `smartsummit-site` | `apps/site` | `smartsummit.com.br` e `www.smartsummit.com.br` |
    | `smartsummit-admin` | `apps/admin` | `admin.smartsummit.com.br` |
 
    - A Vercel detecta o Next.js sozinha.
-   - Em cada projeto, deixe ligado **"Include files outside of the Root Directory in the Build Step"**. O código compartilhado fica em `packages/shared`.
+   - Deixe ligado **"Include files outside of the Root Directory in the Build Step"**. O código compartilhado fica em `packages/shared`.
 
-2. Em *Settings › Environment Variables* de cada projeto, cadastre as variáveis abaixo com o ambiente **Production** marcado:
+2. Em *Settings › Environment Variables*, cadastre as variáveis abaixo com o ambiente **Production** marcado:
 
-   | Variável | Site | Backoffice |
-   |---|---|---|
-   | `NEXT_PUBLIC_APP_ENV` | `producao` | `producao` |
-   | `NEXT_PUBLIC_SITE_URL` | `https://smartsummit.com.br` | o mesmo |
-   | `NEXT_PUBLIC_ADMIN_URL` | `https://admin.smartsummit.com.br` | o mesmo |
-   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL | o mesmo |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (`sb_publishable_…`) | a mesma |
-   | `NEXT_PUBLIC_EVENT_ID` | `00000000-0000-4000-8001-0000000007eb` | o mesmo |
-   | `NEXT_PUBLIC_DATA_AUDIENCE` | `public` | **não cadastrar** |
-   | `SUPABASE_SERVICE_ROLE_KEY` | **nunca** | Secret key (`sb_secret_…`) |
+   | Variável | Valor |
+   |---|---|
+   | `NEXT_PUBLIC_APP_ENV` | `producao` |
+   | `NEXT_PUBLIC_ADMIN_URL` | `https://admin.smartsummit.com.br` |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (`sb_publishable_…`) |
+   | `NEXT_PUBLIC_EVENT_ID` | `00000000-0000-4000-8001-0000000007eb` |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Secret key (`sb_secret_…`) |
 
-   - Sem `NEXT_PUBLIC_APP_ENV=producao`, o site fica fora do Google e mostra a faixa "Homologação".
-   - A Secret key nunca vai no projeto do site.
+   - `NEXT_PUBLIC_SITE_URL` e `NEXT_PUBLIC_DATA_AUDIENCE` não são mais usadas: os links de "site" vão sempre para https://www.smartsummit.com.br.
+   - Sem `NEXT_PUBLIC_APP_ENV=producao`, aparece a faixa "Homologação".
 
-3. Faça o deploy dos dois projetos. Depois disso, todo `git push` na `main` publica sozinho.
+3. Faça o deploy. Depois disso, todo `git push` na `main` publica sozinho.
 
-4. Configure o DNS de `smartsummit.com.br` com os registros que a Vercel mostrar em *Settings › Domains*:
-   - registro A ou ALIAS na raiz;
-   - CNAME para `www` e para `admin`.
+4. Configure o DNS de `smartsummit.com.br` com o registro que a Vercel mostrar em *Settings › Domains*: um CNAME para `admin`. A raiz e o `www` continuam apontando para o WordPress.
 
    O certificado HTTPS sai sozinho.
 
 ### B4. Conferência depois de subir
 
-- [ ] O site abre. Ainda não aparecem palestrantes nem patrocinadores: eles surgem conforme o time cadastra e publica no backoffice.
-- [ ] O site **é** indexado: o cabeçalho `X-Robots-Tag` não aparece no site. O backoffice continua com `noindex`.
 - [ ] Sem login, o backoffice manda para `/login`. O seu login funciona.
 - [ ] "Esqueci minha senha" envia o e-mail, e o link volta para criar a senha.
 - [ ] Um convite em *Usuários* chega por e-mail, e o convidado cria a senha e entra.
 - [ ] O formulário `/seja-palestrante` funciona sem login. O envio aparece em *Palestrantes* como "Cadastro recebido", com a foto.
-- [ ] Confirmar um palestrante com foto gera as artes. Depois de aprovadas, elas aparecem no link público `/palestrante/<nome>`.
+- [ ] Confirmar um palestrante com foto gera as artes. Elas aparecem no link público `https://admin.smartsummit.com.br/palestrante/<nome>`, que abre sem login e não tem nenhum link para o painel.
 - [ ] Cupons gerados e marcados como "Já cadastrado na Sympla" mostram o cupom dos amigos no link público.
 - [ ] Em *Palestras*, uma tag criada digitando é salva e funciona no filtro.
 - [ ] A importação de uma planilha de pedidos da Sympla (XLSX ou CSV) funciona em *Vendas*.
-- [ ] O formulário "Seja patrocinador" do site gera uma notificação no backoffice.
 - [ ] Em *Edições do evento*, o link oficial da Sympla está correto.
 
-Teste com cuidado: o que você cadastrar aparece no site. Apague os testes depois.
+Teste com cuidado: o que você cadastrar fica no banco real. Apague os testes depois.
 
 ### B5. Atualizações e backup
 
@@ -177,7 +167,7 @@ Teste com cuidado: o que você cadastrar aparece no site. Apague os testes depoi
 
 ## Anexo: ambiente de homologação (opcional)
 
-Para quando vocês quiserem testar num ambiente separado antes de publicar. Fica em `hml.smartsummit.com.br` e `admin-hml.smartsummit.com.br`, com um banco próprio.
+Para quando vocês quiserem testar num ambiente separado antes de publicar. Fica em `admin-hml.smartsummit.com.br`, com um banco próprio.
 
 1. **Banco:** crie um segundo projeto no Supabase, `smartsummit-hml`, seguindo a parte 1 do README. Há duas diferenças:
    - no item 5, rode `supabase/homologacao/01_dados_homologacao.sql`, que traz a configuração e uma amostra de cada funcionalidade;
@@ -189,15 +179,15 @@ Para quando vocês quiserem testar num ambiente separado antes de publicar. Fica
    git checkout -b develop && git push -u origin develop
    ```
    O trabalho do dia a dia vai para a `develop`. A `main` só recebe o que já foi testado, por pull request.
-3. **Vercel:** em cada projeto, configure o domínio de homologação e as variáveis.
-   - **Domínio:** em *Settings › Domains › Add*, coloque `hml.smartsummit.com.br` no site e `admin-hml.smartsummit.com.br` no backoffice, com "Git Branch" = `develop`.
+3. **Vercel:** configure o domínio de homologação e as variáveis.
+   - **Domínio:** em *Settings › Domains › Add*, coloque `admin-hml.smartsummit.com.br`, com "Git Branch" = `develop`.
    - **Variáveis:** repita as variáveis da tabela B3 com o ambiente **Preview** marcado e "Branch" = `develop`, usando:
      - `NEXT_PUBLIC_APP_ENV=homologacao`;
-     - os endereços `hml.` e `admin-hml.`;
+     - o endereço `admin-hml.`;
      - a URL e as chaves do projeto `smartsummit-hml`.
 
    **Nunca** coloque chaves de produção em Preview.
-4. **DNS:** crie também os CNAMEs `hml` e `admin-hml`.
+4. **DNS:** crie também o CNAME `admin-hml`.
 5. **Migrações:** aplique primeiro em homologação, teste e só depois em produção. Antes de cada `db push`, confira em qual banco o CLI está ligado:
    ```bash
    npx supabase link --project-ref <ID-hml>    # testa
@@ -211,8 +201,8 @@ Para quando vocês quiserem testar num ambiente separado antes de publicar. Fica
 
 ## Segurança, em resumo
 
-- A secret key (`SUPABASE_SERVICE_ROLE_KEY`) só existe no projeto do backoffice, sem `NEXT_PUBLIC_`. Ela é usada apenas na rota de convite.
-- Visitantes do site leem só views públicas, sem CPF, e-mail, telefone, valores ou cortesias.
+- A secret key (`SUPABASE_SERVICE_ROLE_KEY`) só existe no servidor do backoffice, sem `NEXT_PUBLIC_`. Ela é usada apenas na rota de convite.
+- O link público do palestrante lê só views públicas, sem CPF, e-mail, telefone, valores ou cortesias.
 - O formulário público só grava, por funções do banco.
 - Todas as tabelas têm RLS, com a regra "mesma edição do usuário + permissão do módulo".
-- O backoffice não é indexado (`X-Robots-Tag: noindex`) e exige login, exceto em `/login` e `/seja-palestrante`.
+- O backoffice não é indexado (`X-Robots-Tag: noindex`) e exige login, exceto em `/login`, `/seja-palestrante` e `/palestrante/...`.

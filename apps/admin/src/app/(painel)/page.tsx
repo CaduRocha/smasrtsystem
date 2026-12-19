@@ -30,8 +30,6 @@ export default function DashboardPage() {
     const ok = sales.items.filter((s) => s.status === "aprovado");
     const tickets = ok.reduce((a, s) => a + s.quantity, 0);
     const ticketRev = ok.reduce((a, s) => a + s.amount, 0);
-    const closed = so.items.filter((s) => s.status === "pago" || s.status === "contrato-assinado");
-    const sponsorRev = closed.reduce((a, s) => a + s.value, 0);
     const boothSold = booths.items.filter((b) => b.status === "vendido");
     // evolução semanal acumulada
     const weeks: string[] = [];
@@ -46,12 +44,12 @@ export default function DashboardPage() {
     }
     const SP_FLOW = [["pre-cadastro", "Cadastro recebido"], ["em-analise", "Em análise"], ["convidado", "Convidado"], ["em-negociacao", "Em negociação"], ["confirmado", "Confirmado"]] as const;
     return {
-      tickets, ticketRev, sponsorRev, closed: closed.length, boothSold,
+      tickets, ticketRev, boothSold,
       weeks, cum,
       byCat: tcat.items.map((c, i) => ({ label: c.name, value: ok.filter((s) => s.categoryId === c.id).reduce((a, s) => a + s.quantity, 0), color: seriesColor(i) })),
       bySpeaker: SP_FLOW.map(([k, label], i) => ({ label, value: sp.items.filter((s) => s.status === k).length, color: seriesColor(i) })),
       byBooth: (["vendido", "reservado", "disponivel"] as const).map((st, i) => ({ label: st === "disponivel" ? "Disponíveis" : st === "vendido" ? "Vendidos" : "Reservados", value: booths.items.filter((b) => b.status === st).length, sub: brlShort(booths.items.filter((b) => b.status === st).reduce((a, b) => a + b.price, 0)), color: seriesColor(i) })),
-      byCota: sc.items.map((c) => ({ label: c.name, value: so.items.filter((s) => s.categoryId === c.id && s.status !== "prospeccao").length, sub: `${c.slots} cotas` })),
+      byCota: sc.items.map((c) => ({ label: c.name, value: so.items.filter((s) => s.categoryId === c.id).length, sub: `${c.slots} cotas` })),
     };
   }, [sales.items, so.items, booths.items, sp.items, tcat.items, sc.items]);
 
@@ -78,7 +76,6 @@ export default function DashboardPage() {
       <KpiPanel loading={loading} label="Vendas e receita" items={[
         { label: "Ingressos vendidos", value: num(m.tickets), hint: `${pct((m.tickets / goal) * 100)} da meta de ${num(goal)}` },
         { label: "Receita de ingressos", value: brlShort(m.ticketRev), hint: "Pedidos aprovados na Sympla", tip: "Valor bruto dos pedidos aprovados importados da Sympla, antes da taxa." },
-        { label: "Receita de patrocínios", value: brlShort(m.sponsorRev), hint: `${m.closed} ${m.closed === 1 ? "cota fechada" : "cotas fechadas"}` },
         { label: "Camarotes vendidos", value: `${num(m.boothSold.length)} de ${num(booths.items.length)}`, hint: brlShort(m.boothSold.reduce((a, b) => a + b.price, 0)) + " em camarotes" },
       ]} />
       <KpiPanel loading={loading} label="Conteúdo e operação" items={[
@@ -122,7 +119,7 @@ export default function DashboardPage() {
             })}
           </div>
         </Panel>
-        <Panel title="Patrocinadores por cota" description="Cotas vendidas ou em negociação" actions={<Button size="sm" variant="tertiary" href="/patrocinadores" iconRight="arrow-right">Ver todos</Button>}>
+        <Panel title="Patrocinadores por cota" description="Patrocinadores cadastrados em cada cota" actions={<Button size="sm" variant="tertiary" href="/patrocinadores" iconRight="arrow-right">Ver todos</Button>}>
           <HBars items={m.byCota} format={(v) => `${v}`} />
         </Panel>
       </div>

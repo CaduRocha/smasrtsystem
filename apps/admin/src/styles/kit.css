@@ -5,6 +5,8 @@
  * COLOUR: azul-noite dominante, roxo SmartSummit de apoio, verde-água como acento.
  * TYPE: Lexend (geométrica, próxima do lettering do site atual).
  * Escopo: tudo sob .site, separado do Design System do backoffice.
+ * Hoje serve só as páginas públicas do palestrante (/palestrante/[slug]) no app do admin:
+ * é carregado apenas pelo layout dessa rota. O site público em Next saiu do projeto (o site oficial é o WordPress).
  */
 .site {
   --ss-night: #0d0a3a;
@@ -474,11 +476,43 @@
 .site .spk__ph img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Link público do palestrante (kit de divulgação) ---------- */
-.site .kit-hero__in { display: flex; gap: clamp(24px, 4vw, 48px); align-items: center; }
-.site .kit-hero__ph { width: clamp(120px, 18vw, 200px); aspect-ratio: 1; border-radius: 24px; overflow: hidden; flex: none; box-shadow: 10px 10px 0 0 var(--ss-teal); }
+/* Cabeçalho enxuto do link do palestrante */
+.site .shead--speaker .shead__right { margin-left: auto; gap: 20px; }
+.site .shead__site { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: rgba(255, 255, 255, .85); text-decoration: none; white-space: nowrap; }
+.site .shead__site:hover { color: #fff; text-decoration: underline; }
+@media (max-width: 1080px) { .site .shead--speaker .shead__right .sbtn { display: inline-flex; } }
+.site .shead__site-short { display: none; }
+@media (max-width: 520px) {
+  .site .shead--speaker .shead__right { gap: 12px; }
+  .site .shead__site-long { display: none; }
+  .site .shead__site-short { display: inline; }
+}
+
+/* Hero: foto quadrada sobre o degradê roxo → azul → verde da identidade */
+.site .kit-hero {
+  background:
+    radial-gradient(55% 70% at 58% 108%, rgba(0, 170, 160, .95) 0%, rgba(0, 170, 160, 0) 70%),
+    radial-gradient(45% 75% at 100% 0%, #090a55 0%, rgba(9, 10, 85, 0) 70%),
+    linear-gradient(118deg, #5a079f 0%, #4a2f9c 32%, #2c4a9c 58%, #13307f 82%, #0a1462 100%);
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+.site .kit-hero .wrap { position: relative; z-index: 1; }
+.site .kit-hero__in { display: flex; gap: clamp(28px, 5vw, 64px); align-items: center; justify-content: center; }
+.site .kit-hero__ph { width: clamp(200px, 28vw, 400px); aspect-ratio: 1; overflow: hidden; flex: none; background: #1c2340; box-shadow: 0 24px 60px rgba(5, 4, 40, .35); }
 .site .kit-hero__ph img, .site .kit-hero__ph svg { width: 100%; height: 100%; object-fit: cover; display: block; }
-.site .kit-hero__tx { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.site .kit-hero__ev { display: inline-flex; gap: 8px; align-items: center; color: rgba(255, 255, 255, .85); }
+.site .kit-hero__tx { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 420px; }
+.site .kit-hero__tag { align-self: flex-start; display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(47, 209, 184, .55); background: rgba(47, 209, 184, .14); color: #2fd1b8; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.site .kit-hero__name { margin: 0; font-size: clamp(28px, 3.2vw, 40px); font-weight: 500; line-height: 1.15; letter-spacing: .08em; color: #2fd1b8; }
+.site .kit-hero__role { margin: 0; font-size: clamp(16px, 1.6vw, 20px); font-weight: 300; line-height: 1.45; letter-spacing: .07em; color: #fff; }
+.site .kit-hero__ev { display: inline-flex; gap: 8px; align-items: center; margin: 8px 0 0; font-size: 14px; color: rgba(255, 255, 255, .7); }
+/* cubos (verde + navy com a seta), desfocados como na identidade */
+.site .kit-cube { position: absolute; z-index: 0; pointer-events: none; aspect-ratio: 1; background: linear-gradient(90deg, #12c4a8 0 32%, #0a0b52 32% 100%); }
+.site .kit-cube::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 40%; transform: translate(-30%, -50%); background: #12c4a8; clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%); }
+.site .kit-cube--lg { width: clamp(120px, 15vw, 230px); left: 3%; top: 36%; transform: rotate(-4deg); filter: blur(5px); opacity: .95; }
+.site .kit-cube--md { width: clamp(70px, 8vw, 125px); right: 18%; top: 15%; transform: rotate(4deg); filter: blur(1px); }
+.site .kit-cube--sm { width: clamp(26px, 3vw, 44px); filter: blur(1.5px); }
+.site .kit-cube--a { left: 17%; top: 28%; }
+.site .kit-cube--b { right: 26%; bottom: 14%; transform: rotate(-14deg); filter: blur(3px); }
 .site .kit-tag { width: fit-content; padding: 4px 12px; border-radius: 999px; background: var(--ss-teal); color: var(--ss-night); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .site .kit { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(32px, 5vw, 64px); align-items: start; }
 .site .kit__main { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
@@ -543,8 +577,21 @@
   .site .kit__side { position: static; order: -1; }
 }
 @media (max-width: 640px) {
-  .site .kit-hero__in { flex-direction: column; align-items: flex-start; }
+  .site .kit-hero__in { flex-direction: column; align-items: center; text-align: center; }
+  .site .kit-hero__tx { align-items: center; }
+  .site .kit-hero__tag { align-self: center; }
+  .site .kit-hero__ph { width: min(72vw, 320px); }
+  .site .kit-cube--lg { left: -6%; top: 52%; }
+  .site .kit-cube--md { right: -2%; top: 18%; }
+  .site .kit-cube--a, .site .kit-cube--b { display: none; }
   .site .kit-arts, .site .kit-arts--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site .kit-arts .kit-art:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: 70%; }
 }
 @media (prefers-reduced-motion: reduce) { .site .kit-art__load { animation: none; } }
+
+/* Rodapé enxuto do link do palestrante (sem links para o admin) */
+.site .sfoot--kit { padding: 40px 0; }
+.site .sfoot__kit { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.site .sfoot__kit p { margin: 0; }
+.site .sfoot__kit a:not(.slogo) { color: var(--ss-aqua); }
+.site .kit-hero--empty .phead__in { text-align: center; align-items: center; margin: 0 auto; }

@@ -2,7 +2,7 @@
 -- PRODUÇÃO: só a configuração do PRD. Sem amostras e sem login. Rode uma vez, depois de `supabase db push`.
 begin;
 insert into public.events (id, name, year, slug, description, start_date, end_date, venue, address, city, state, status, site_url, sympla_url, notes, ticket_goal, revenue_goal) values
-  ('00000000-0000-4000-8001-0000000007eb', 'SmartSummit 2027', 2027, 'smartsummit-2027', 'A 10ª edição do evento que conecta o Rio ao futuro dos negócios: dois dias de conteúdo sobre investimentos, inovação e empreendedorismo, feira de negócios e relacionamento.', '2027-03-04', '2027-03-05', 'ExpoRio Cidade Nova', 'R. Beatriz Larragoiti Lucas, s/n · Cidade Nova', 'Rio de Janeiro', 'RJ', 'vendas-abertas', 'https://smartsummit.com.br', 'https://www.sympla.com.br/evento/smartsummit-2027/0000000', 'Edição comemorativa de 10 anos.', 10000, 6500000)
+  ('00000000-0000-4000-8001-0000000007eb', 'SmartSummit 2027', 2027, 'smartsummit-2027', 'A 10ª edição do evento que conecta o Rio ao futuro dos negócios: dois dias de conteúdo sobre investimentos, inovação e empreendedorismo, feira de negócios e relacionamento.', '2027-03-04', '2027-03-05', 'ExpoRio Cidade Nova', 'R. Beatriz Larragoiti Lucas, s/n · Cidade Nova', 'Rio de Janeiro', 'RJ', 'vendas-abertas', 'https://smartsummit.com.br', 'https://www.sympla.com.br/evento/smart-summit-2027/3645571', 'Edição comemorativa de 10 anos.', 10000, 6500000)
 on conflict (id) do nothing;
 
 insert into public.roles (id, name, description, system, permissions) values

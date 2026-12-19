@@ -33,7 +33,7 @@ export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.tri
 export const SPEAKER_LIMITS = { fullName: 120, name: 40, role: 80, company: 80, bioMin: 50, bio: 500, email: 254 } as const;
 export const PHOTO_RULES = { maxMB: 5, minPx: 800, types: ["image/jpeg", "image/png", "image/webp"] } as const;
 
-/** Valida a foto (tipo, tamanho e dimensões). Resolve com o object URL ou rejeita com a mensagem. */
+/** Valida a foto (tipo, tamanho, dimensões e formato quadrado). Resolve com o object URL ou rejeita com a mensagem. */
 export function checkPhoto(file: File): Promise<{ url: string; w: number; h: number }> {
   return new Promise((resolve, reject) => {
     if (!(PHOTO_RULES.types as readonly string[]).includes(file.type)) return reject("Envie a foto em JPG, PNG ou WebP.");
@@ -43,6 +43,8 @@ export function checkPhoto(file: File): Promise<{ url: string; w: number; h: num
     img.onload = () => {
       const w = img.naturalWidth, h = img.naturalHeight;
       if (Math.min(w, h) < PHOTO_RULES.minPx) { URL.revokeObjectURL(url); reject(`A foto tem ${w} × ${h} px. Use no mínimo ${PHOTO_RULES.minPx} × ${PHOTO_RULES.minPx} px.`); }
+      // só fotos quadradas (tolera 1% de diferença, de arredondamento ao recortar)
+      else if (Math.abs(w - h) > Math.max(w, h) * 0.01) { URL.revokeObjectURL(url); reject(`A foto precisa ser quadrada (largura igual à altura). Esta tem ${w} × ${h} px: recorte em formato quadrado no celular ou computador e envie de novo.`); }
       else resolve({ url, w, h });
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject("Não foi possível ler essa imagem. Tente outro arquivo."); };

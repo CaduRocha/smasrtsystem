@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import type { AssetKind, Speaker } from "@/lib/data/types";
 import { artFile, artFileName, artInput, downloadArt, shareArt, useArt } from "@/lib/art/speaker-art";
 import { Portrait } from "@/components/art";
-import { SIcon } from "./ui";
+import { SIcon } from "./chrome";
 
 type Agenda = { title: string; format: string; date?: string; start?: string; stage?: string }[];
 const KINDS: { kind: AssetKind; label: string; hint: string; ratio: string }[] = [
   { kind: "feed", label: "Feed", hint: "Instagram e LinkedIn · 1080 × 1350", ratio: "4 / 5" },
   { kind: "stories", label: "Stories", hint: "Instagram e WhatsApp · 1080 × 1920", ratio: "9 / 16" },
-  { kind: "site", label: "Quadrada", hint: "Posts e perfis · 1200 × 1200", ratio: "1 / 1" },
+  { kind: "site", label: "Quadrada", hint: "Posts e perfis · 1080 × 1080", ratio: "1 / 1" },
 ];
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const fmtDate = (iso?: string, hhmm?: string) => (iso ? `${Number(iso.slice(8, 10))} de ${MONTHS[Number(iso.slice(5, 7)) - 1]}${hhmm ? ` · ${hhmm}` : ""}` : "Data e horário em breve");
@@ -124,13 +124,18 @@ export function SpeakerKit({ speaker: s, agenda, symplaUrl }: { speaker: Speaker
   return (
     <>
       <header className="phead kit-hero">
+        {/* cubos da identidade, desfocados ao fundo (decorativos) */}
+        <span className="kit-cube kit-cube--lg" aria-hidden />
+        <span className="kit-cube kit-cube--sm kit-cube--a" aria-hidden />
+        <span className="kit-cube kit-cube--md" aria-hidden />
+        <span className="kit-cube kit-cube--sm kit-cube--b" aria-hidden />
         <div className="wrap">
           <div className="kit-hero__in">
-            <span className="kit-hero__ph">{s.photoUrl ? <img src={s.photoUrl} alt="" /> : <Portrait seed={s.photoSeed} />}</span>
+            <span className="kit-hero__ph">{s.photoUrl ? <img src={s.photoUrl} alt={`Foto de ${s.name}`} /> : <Portrait seed={s.photoSeed} />}</span>
             <div className="kit-hero__tx">
-              <span className="kit-tag">{s.category}</span>
-              <h1 className="h-xl">{s.name}</h1>
-              <p className="lead">{s.role} · {s.company}</p>
+              <span className="kit-hero__tag">Palestrante</span>
+              <h1 className="kit-hero__name">{s.name}</h1>
+              <p className="kit-hero__role">{s.role}{s.company && <><br />{s.company}</>}</p>
               <p className="kit-hero__ev"><SIcon name="calendar-blank" />4 e 5 de março de 2027 · ExpoRio · Rio de Janeiro</p>
             </div>
           </div>
@@ -140,7 +145,7 @@ export function SpeakerKit({ speaker: s, agenda, symplaUrl }: { speaker: Speaker
       <section className="band">
         <div className="wrap kit">
           <div className="kit__main">
-            <div className="kit-post">
+            <div className="kit-post" id="compartilhe">
               <div className="sec-head"><div>
                 <span className="eyebrow"><SIcon name="sparkle" />Kit de divulgação</span>
                 <h2 className="h-lg">{first}, conte para todo mundo</h2>

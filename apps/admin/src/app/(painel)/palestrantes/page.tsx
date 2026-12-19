@@ -2,7 +2,7 @@
 import { adminUrl } from "@/lib/urls";
 import { useMemo, useState } from "react";
 import { db } from "@/lib/data";
-import type { AssetKind, Speaker, SpeakerAsset, SpeakerCategory, SpeakerStatus } from "@/lib/data/types";
+import type { AssetKind, Coupon, Speaker, SpeakerAsset, SpeakerCategory, SpeakerStatus } from "@/lib/data/types";
 import { useCollection } from "@/lib/use-collection";
 import { EVENT_ID, useAdmin } from "@/components/admin/AdminContext";
 import { DataTable, SearchInput, matchText, type Column } from "@/components/ds/DataTable";
@@ -13,7 +13,7 @@ import { PublishedTag, StatusTag, statusLabel } from "@/components/admin/status"
 import { ImportWizard, type ImportConfig } from "@/components/admin/ImportWizard";
 import { Kanban } from "@/components/admin/Kanban";
 import { ASSET_KINDS, AssetPreview, AssetSlot, assetOf, assetsPending, assetsReady, downloadAsset } from "@/components/admin/SpeakerAssets";
-import { CouponField, CouponLine, copyText, couponError, newCoupon, publicUrl } from "@/components/admin/SpeakerCoupons";
+import { CouponCard, copyText, couponError, publicUrl } from "@/components/admin/SpeakerCoupons";
 import { Portrait } from "@/components/art";
 import { Icon } from "@/components/ds/Icon";
 import { maskCpf, num, waLink } from "@/lib/format";
@@ -50,7 +50,7 @@ export default function SpeakersPage() {
   const [cat, setCat] = useState<string>("");
   const [source, setSource] = useState<string>("");
   const [pub, setPub] = useState<string>("");
-  const [artFilter, setArtFilter] = useState<"faltando" | "todos">("faltando");
+  const [artFilter, setArtFilter] = useState<"faltando" | "todos">("todos");
   const [editing, setEditing] = useState<(Omit<Speaker, "id"> & { id?: string }) | null>(null);
   const [viewing, setViewing] = useState<Speaker | null>(null);
   const [deleting, setDeleting] = useState<Speaker | null>(null);
@@ -121,10 +121,16 @@ export default function SpeakersPage() {
     });
     toast(n ? `${n} artes aprovadas: já estão nos links públicos.` : "Nenhuma arte aguardando revisão.", { icon: "check-circle" });
   };
-  const setCoupon = (s: Speaker, kind: "free" | "friends") => {
-    const coupons = { ...s.coupons, [kind]: newCoupon(kind, s.name) };
+  /** Cupom alterado no "Ver cadastro": grava na hora e explica o próximo passo. */
+  const saveCoupon = (s: Speaker, kind: "free" | "friends", c: Coupon) => {
+    const prev = s.coupons[kind];
+    const coupons = { ...s.coupons, [kind]: c };
     update(s.id, { coupons }); syncView(s.id, { coupons });
-    toast(`Cupom ${coupons[kind]!.code} gerado. Cadastre o código na Sympla.`, { icon: "ticket" });
+    const msg = !prev ? `Cupom ${c.code} gerado. Agora crie na Sympla e marque “Já criei na Sympla”.`
+      : c.status === "ativo" && prev.status !== "ativo" ? `Cupom ${c.code} ativo.${kind === "friends" ? " Já aparece no link público do palestrante." : ""}`
+      : prev.status === "ativo" && c.status !== "ativo" ? `Cupom ${c.code} voltou para “Falta criar na Sympla”.`
+      : `Cupom ${c.code} atualizado.`;
+    toast(msg, { icon: "ticket" });
   };
   const copyLink = (s: Speaker) => { copyText(publicUrl(s)); toast(`Link público de ${s.name} copiado.`, { icon: "link" }); };
   const firstTalk = (id: string) => talksOf(id)[0]?.title;
@@ -398,8 +404,8 @@ export default function SpeakersPage() {
           </section>
           <section className="stack" style={{ gap: "var(--space-300)" }}>
             <h3 className="ds-text-backoffice-heading-sm">Cupons Sympla</h3>
-            <CouponLine kind="free" value={viewing.coupons.free} onCopy={(m) => toast(m, { icon: "copy" })} onGenerate={canEdit ? () => setCoupon(viewing, "free") : undefined} />
-            <CouponLine kind="friends" value={viewing.coupons.friends} onCopy={(m) => toast(m, { icon: "copy" })} onGenerate={canEdit ? () => setCoupon(viewing, "friends") : undefined} />
+            <CouponCard kind="friends" name={viewing.name} value={viewing.coupons.friends} readOnly={!canEdit} onCopy={(m) => toast(m, { icon: "copy" })} onChange={(c) => saveCoupon(viewing, "friends", c)} error={couponError(viewing.coupons.friends)} />
+            <CouponCard kind="free" name={viewing.name} value={viewing.coupons.free} readOnly={!canEdit} onCopy={(m) => toast(m, { icon: "copy" })} onChange={(c) => saveCoupon(viewing, "free", c)} error={couponError(viewing.coupons.free)} />
           </section>
           <Alert tone="info" title="Dado pessoal com acesso restrito">CPF e telefone só aparecem para perfis com permissão, e cada visualização do CPF fica registrada no log (LGPD).</Alert>
           {viewing.internalNotes && <DescList cols={2} items={[{ label: "Observações internas", value: <span style={{ whiteSpace: "pre-line" }}>{viewing.internalNotes}</span> }]} />}
@@ -441,9 +447,9 @@ export default function SpeakersPage() {
             <Toggle checked={editing.featured} onChange={(v) => setE("featured", v)} label="Destaque na home" description="Entra na primeira linha de palestrantes da página inicial." />
             <TextArea label="Observações internas" optional value={editing.internalNotes} onChange={(v) => setE("internalNotes", v)} max={500} help="Não aparecem no site." />
           </FormSection>
-          <FormSection title="Cupons Sympla" description="O sistema gera o código e as regras. A Sympla não cria cupons por integração: cadastre o mesmo código em Sympla › Evento › Cupons de desconto e marque como cadastrado.">
-            <CouponField kind="free" name={editing.name} value={editing.coupons.free} error={errors.couponFree} onCopy={(m) => toast(m, { icon: "copy" })} onChange={(c) => setE("coupons", { ...editing.coupons, free: c })} />
-            <CouponField kind="friends" name={editing.name} value={editing.coupons.friends} error={errors.couponFriends} onCopy={(m) => toast(m, { icon: "copy" })} onChange={(c) => setE("coupons", { ...editing.coupons, friends: c })} />
+          <FormSection title="Cupons Sympla" description="Gere o código aqui, crie o mesmo cupom na Sympla e clique em “Já criei na Sympla”. Os códigos começam com PAL-.">
+            <CouponCard kind="friends" name={editing.name} value={editing.coupons.friends} error={errors.couponFriends} onCopy={(m) => toast(m, { icon: "copy" })} onChange={(c) => setE("coupons", { ...editing.coupons, friends: c })} />
+            <CouponCard kind="free" name={editing.name} value={editing.coupons.free} error={errors.couponFree} onCopy={(m) => toast(m, { icon: "copy" })} onChange={(c) => setE("coupons", { ...editing.coupons, free: c })} />
           </FormSection>
         </>}
       </Drawer>
