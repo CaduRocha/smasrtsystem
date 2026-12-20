@@ -23,7 +23,7 @@ function KitLogo() {
   return <a href={SITE} className="slogo" aria-label="SmartSummit 2027, ir para o site"><SS27Logo title="SmartSummit 2027" /></a>;
 }
 
-/** Cabeçalho: logo, "Compartilhe" e "Ir para o site". */
+/** Cabeçalho: logo e "Ir para o site". */
 export function KitHeader() {
   const [top, setTop] = useState(true);
   useEffect(() => {
@@ -32,20 +32,11 @@ export function KitHeader() {
     window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
-  const share = async () => {
-    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
-    // celular: menu nativo com o link; computador: rola até o bloco de compartilhar do kit
-    if (nav.share && window.matchMedia("(pointer: coarse)").matches) {
-      try { await nav.share({ title: document.title, url: window.location.href }); return; } catch (e) { if ((e as Error)?.name === "AbortError") return; }
-    }
-    document.getElementById("compartilhe")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
   return (
     <header className={`shead shead--speaker ${top ? "is-top" : ""}`}>
       <div className="wrap shead__in">
         <KitLogo />
         <div className="shead__right">
-          <button type="button" className="sbtn sbtn--teal sbtn--sm" onClick={share}><SIcon name="share-network" />Compartilhe</button>
           <a className="shead__site" href={SITE} target="_blank" rel="noreferrer" aria-label="Ir para o site do SmartSummit"><span className="shead__site-long">Ir para o site</span><span className="shead__site-short">Site</span><SIcon name="arrow-up-right" /></a>
         </div>
       </div>
