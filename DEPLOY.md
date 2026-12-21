@@ -124,6 +124,7 @@ Passo a passo no [README](README.md#parte-1-criar-o-banco-uma-vez), seção "Ban
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key (`sb_publishable_…`) |
    | `NEXT_PUBLIC_EVENT_ID` | `00000000-0000-4000-8001-0000000007eb` |
    | `SUPABASE_SERVICE_ROLE_KEY` | Secret key (`sb_secret_…`) |
+   | `SYMPLA_TOKEN` | Token da API da Sympla (Minha Conta > Integrações). Usado na sincronização de Vendas de ingressos |
 
    - `NEXT_PUBLIC_SITE_URL` e `NEXT_PUBLIC_DATA_AUDIENCE` não são mais usadas: os links de "site" vão sempre para https://www.smartsummit.com.br.
    - Sem `NEXT_PUBLIC_APP_ENV=producao`, aparece a faixa "Homologação".

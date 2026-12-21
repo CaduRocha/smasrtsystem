@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { db } from "@/lib/data";
 import type { TicketCategory, TicketSale } from "@/lib/data/types";
 import { useCollection } from "@/lib/use-collection";
@@ -16,6 +16,14 @@ import { Icon } from "@/components/ds/Icon";
 import { brl, brlShort, dateBR, dateShort, num, pct, TODAY } from "@/lib/format";
 import { downloadCsv } from "@/lib/csv";
 
+/** Nome de ingresso comparável: sem acento, caixa ou espaços extras. */
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+/** Número do evento no link da Sympla (…/smart-summit-2027/3645571). */
+const symplaRef = (url?: string) => url?.match(/\/(\d{5,})(?:[/?#]|$)/)?.[1] ?? "";
+
+type SymplaSale = { orderCode: string; buyerName: string; email: string; ticketName: string; quantity: number; amount: number; date: string; status: TicketSale["status"]; coupon?: string };
+type SyncState = { at?: string; busy: boolean; error?: string; unmatched: string[] };
+
 export default function SalesPage() {
   const toast = useToast();
   const { event, user } = useAdmin();
@@ -30,7 +38,48 @@ export default function SalesPage() {
   const [imp, setImp] = useState(false);
   const [catEdit, setCatEdit] = useState<TicketCategory | null>(null);
 
-  const catName = (id: string) => cats.items.find((c) => c.id === id)?.name ?? "—";
+  const [sync, setSync] = useState<SyncState>({ busy: false, unmatched: [] });
+  const autoRan = useRef(false);
+
+  /** Busca os pedidos na Sympla e grava só o que é novo ou mudou (nº do pedido é a chave). */
+  const syncSympla = useCallback(async (silent = false) => {
+    const ref = symplaRef(event?.symplaUrl);
+    if (!ref) { if (!silent) toast("Cadastre o link da Sympla da edição em Eventos para sincronizar."); return; }
+    setSync((s) => ({ ...s, busy: true, error: undefined }));
+    try {
+      const res = await fetch(`/api/sympla/orders?ref=${ref}`, { cache: "no-store" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `Erro ${res.status}`);
+      const list = body.sales as SymplaSale[];
+      const catOf = (name: string) => cats.items.find((c) => norm(c.name) === norm(name))?.id ?? null;
+      const current = new Map(sales.items.map((s) => [s.orderCode.toLowerCase(), s]));
+      const changed = list.map((o) => ({ ...o, categoryId: catOf(o.ticketName), date: o.date || TODAY })).filter((o) => {
+        const c = current.get(o.orderCode.toLowerCase());
+        return !c || c.buyerName !== o.buyerName || c.email !== o.email || c.categoryId !== o.categoryId || c.quantity !== o.quantity || c.amount !== o.amount || c.date !== o.date || c.status !== o.status || (c.coupon ?? "") !== (o.coupon ?? "");
+      });
+      const unmatched = [...new Set(list.filter((o) => o.ticketName && !catOf(o.ticketName)).map((o) => o.ticketName))];
+      if (changed.length) {
+        const created = changed.filter((o) => !current.has(o.orderCode.toLowerCase())).length;
+        const log = await imps.create({ eventId: EVENT_ID, fileName: "Sincronização API Sympla", importedAt: `${dateBR(TODAY)} ${new Date().toTimeString().slice(0, 5)}`, user: user?.name ?? "Equipe", rows: list.length, created, updated: changed.length - created, duplicates: 0, errors: unmatched.length });
+        await db.ticketSales.upsertMany(changed.map((o) => ({ eventId: EVENT_ID, orderCode: o.orderCode, buyerName: o.buyerName, email: o.email, categoryId: o.categoryId, quantity: o.quantity, amount: o.amount, date: o.date, status: o.status, coupon: o.coupon, importId: log.id })), "orderCode");
+        await sales.reload();
+        toast(`Sympla: ${num(created)} pedidos novos e ${num(changed.length - created)} atualizados.`);
+      } else if (!silent) toast(list.length ? "Tudo certo: os pedidos já estão em dia com a Sympla." : "Nenhum pedido na Sympla ainda.");
+      setSync({ busy: false, at: new Date().toTimeString().slice(0, 5), unmatched });
+    } catch (e) {
+      setSync((s) => ({ ...s, busy: false, error: (e as Error).message }));
+      if (!silent) toast(`Não foi possível sincronizar: ${(e as Error).message}`);
+    }
+  }, [event?.symplaUrl, cats.items, sales.items, imps, user?.name, toast]);
+
+  // sincroniza sozinho ao abrir a tela, depois que os dados locais carregaram
+  useEffect(() => {
+    if (autoRan.current || sales.loading || cats.loading || !event) return;
+    autoRan.current = true;
+    void syncSympla(true);
+  }, [sales.loading, cats.loading, event, syncSympla]);
+
+  const catName = (id: string | null) => cats.items.find((c) => c.id === id)?.name ?? "—";
   const rows = useMemo(() => sales.items.filter((s) => matchText(q, s.orderCode, s.buyerName, s.email) && (!cat || s.categoryId === cat) && (!st || s.status === st) && (!period || s.date >= period)), [sales.items, q, cat, st, period]);
   const ok = sales.items.filter((s) => s.status === "aprovado");
   const qty = ok.reduce((a, s) => a + s.quantity, 0);
@@ -72,12 +121,14 @@ export default function SalesPage() {
   return (
     <>
       <PageHeader crumbs={[{ label: "Comercial" }, { label: "Vendas de ingressos" }]} title="Vendas de ingressos"
-        description={<>Vendas feitas na Sympla e importadas por planilha. Última importação: {imps.items[0]?.importedAt ?? "—"}.</>}
+        description={<>Pedidos da Sympla, sincronizados pela API ao abrir a tela. {sync.busy ? "Sincronizando…" : sync.at ? `Última sincronização: hoje às ${sync.at}.` : `Última atualização: ${imps.items[0]?.importedAt ?? "—"}.`}</>}
         actions={<>
           <Button icon="download-simple" onClick={() => { downloadCsv("vendas-2027.csv", ["Pedido", "Comprador", "E-mail", "Categoria", "Qtd", "Valor", "Data", "Situação", "Cupom"], rows.map((s) => [s.orderCode, s.buyerName, s.email, catName(s.categoryId), s.quantity, s.amount.toFixed(2).replace(".", ","), dateBR(s.date), statusLabel(s.status), s.coupon])); toast(`${num(rows.length)} pedidos exportados.`); }}>Exportar relatório</Button>
-          <Button variant="primary" icon="upload-simple" onClick={() => setImp(true)}>Importar planilha Sympla</Button>
+          <Button icon="upload-simple" onClick={() => setImp(true)}>Importar planilha</Button>
+          <Button variant="primary" icon="arrows-clockwise" loading={sync.busy} onClick={() => void syncSympla()}>Sincronizar com a Sympla</Button>
         </>} />
-      <Alert tone="info" title="Integração com a API da Sympla fica para depois do MVP">A importação já guarda o nº do pedido como chave, então a futura sincronização automática atualiza os mesmos registros.</Alert>
+      {sync.error && <Alert tone="critical" title="Não foi possível sincronizar com a Sympla">{sync.error}</Alert>}
+      {sync.unmatched.length > 0 && <Alert tone="warning" title="Ingressos da Sympla sem categoria no sistema">Crie ou renomeie em “Categorias e preços” com o mesmo nome da Sympla e sincronize de novo: {sync.unmatched.join(", ")}.</Alert>}
       <KpiPanel loading={sales.loading} items={[
         { label: "Ingressos vendidos", value: num(qty), hint: `${num(ok.length)} pedidos aprovados` },
         { label: "Receita bruta", value: brlShort(rev), hint: "antes da taxa da Sympla" },

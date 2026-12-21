@@ -144,6 +144,7 @@ Use só para conferir algo específico com os dados de verdade. **Tudo o que voc
    | `NEXT_PUBLIC_SUPABASE_URL` | Project URL (`https://<id>.supabase.co`) | nos dois |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **Publishable key** (`sb_publishable_…`) | nos dois |
    | `SUPABASE_SERVICE_ROLE_KEY` | **Secret key** (`sb_secret_…`) | **só** em `apps/admin/.env.local` |
+   | `SYMPLA_TOKEN` | Token da API da Sympla (Minha Conta > Integrações) | **só** em `apps/admin/.env.local` |
 
    Em projetos mais antigos, as chaves aparecem como `anon` e `service_role`, na aba *Legacy API Keys*. Elas também funcionam.
 3. Rode `npm run dev` e entre no backoffice com o seu usuário.

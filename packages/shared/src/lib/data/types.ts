@@ -197,7 +197,8 @@ export interface TicketSale {
   orderCode: string;
   buyerName: string;
   email: string;
-  categoryId: ID;
+  /** null: tipo de ingresso da Sympla sem categoria com o mesmo nome no sistema */
+  categoryId: ID | null;
   quantity: number;
   amount: number;
   date: ISODate;
