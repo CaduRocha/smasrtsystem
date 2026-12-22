@@ -57,6 +57,7 @@
 /* Tabela: rolagem horizontal, linha clicável, células com quebra */
 [data-ds-produto="hubsmart"] .tbl-scroll { overflow-x: auto; }
 [data-ds-produto="hubsmart"] .tbl-scroll .tbl { min-width: 720px; }
+[data-ds-produto="hubsmart"] .tbl-scroll .tbl.tbl--wide { min-width: 1100px; } /* muitas colunas: rola de lado em vez de esconder */
 [data-ds-produto="hubsmart"] .tbl tr.is-click td { cursor: pointer; }
 [data-ds-produto="hubsmart"] .tbl td.act2, [data-ds-produto="hubsmart"] .tbl td .act-cell { overflow: visible; }
 [data-ds-produto="hubsmart"] .act-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-050); width: 100%; }

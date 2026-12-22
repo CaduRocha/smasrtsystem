@@ -100,6 +100,8 @@ export default function EventsPage() {
             <div className="fgrid">
               <TextField label="URL do site" optional value={edit.siteUrl} onChange={(v) => setEdit({ ...edit, siteUrl: v })} />
               <TextField className="s2" label="Link de inscrição Sympla" optional value={edit.symplaUrl} onChange={(v) => setEdit({ ...edit, symplaUrl: v })} error={err.symplaUrl} help="O botão Inscreva-se do site leva para este link." />
+              <TextField className="s2" label="Festa de 10 anos: evento na Sympla" optional value={edit.partySymplaUrl ?? ""} onChange={(v) => setEdit({ ...edit, partySymplaUrl: v.trim() })} help="Link ou número do evento. As vendas dele aparecem separadas em Vendas de ingressos." />
+              <TextField label="Meta de receita da festa" optional prefix="R$" value={(edit.partyRevenueGoal ?? 0).toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, partyRevenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
               <TextField label="Meta de ingressos" value={edit.ticketGoal} onChange={(v) => setEdit({ ...edit, ticketGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
               <TextField label="Meta de receita" prefix="R$" value={edit.revenueGoal.toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, revenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
             </div>

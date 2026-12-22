@@ -40,12 +40,18 @@ function repo<T extends { id: ID }>(key: TableKey, audience: "public" | "team"):
   };
   return {
     async list(where?: Query<T>) {
-      let q = db().from(readFrom).select(select);
-      for (const [f, v] of Object.entries(where ?? {})) if (v !== undefined) q = q.eq(colOf(def, f), v as never);
-      q = def.order ? q.order(def.order.column, { ascending: def.order.ascending }) : q.order("created_at", { ascending: false });
-      const { data, error } = await q;
-      fail(error, def.table);
-      return ((data ?? []) as unknown as Record<string, unknown>[]).map(map);
+      // o Supabase devolve no máximo 1.000 linhas por consulta: busca em blocos até acabar
+      const rows: Record<string, unknown>[] = [];
+      for (let from = 0; ; from += 1000) {
+        let q = db().from(readFrom).select(select);
+        for (const [f, v] of Object.entries(where ?? {})) if (v !== undefined) q = q.eq(colOf(def, f), v as never);
+        q = def.order ? q.order(def.order.column, { ascending: def.order.ascending }) : q.order("created_at", { ascending: false });
+        const { data, error } = await q.order("id").range(from, from + 999);
+        fail(error, def.table);
+        rows.push(...((data ?? []) as unknown as Record<string, unknown>[]));
+        if ((data?.length ?? 0) < 1000) break;
+      }
+      return rows.map(map);
     },
     get,
     async create(input) {
@@ -72,9 +78,12 @@ function repo<T extends { id: ID }>(key: TableKey, audience: "public" | "team"):
     async upsertMany(rows, key) {
       const col = colOf(def, String(key));
       const values = rows.map((r) => (r as Record<string, unknown>)[String(key)]).filter((v) => v != null);
-      const { data, error } = await db().from(def.table).select(`id, ${col}`).in(col, values as never[]);
-      fail(error, def.table);
-      const existing = new Map(((data ?? []) as unknown as Record<string, unknown>[]).map((r) => [String(r[col]).toLowerCase(), r.id as ID]));
+      const existing = new Map<string, ID>();
+      for (let at = 0; at < values.length; at += 200) { // em blocos, para a URL da consulta não estourar
+        const { data, error } = await db().from(def.table).select(`id, ${col}`).in(col, values.slice(at, at + 200) as never[]);
+        fail(error, def.table);
+        for (const r of (data ?? []) as unknown as Record<string, unknown>[]) existing.set(String(r[col]).toLowerCase(), r.id as ID);
+      }
       let created = 0, updated = 0;
       const inserts: Record<string, unknown>[] = [];
       for (const r of rows) {

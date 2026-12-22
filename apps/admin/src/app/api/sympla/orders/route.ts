@@ -8,7 +8,7 @@ import { createServerClient } from "@supabase/ssr";
  * pelo próprio login (mesmas regras de acesso da importação por planilha).
  *
  * GET /api/sympla/orders?ref=3645571  (ref = número do evento no link da Sympla)
- * Devolve um pedido por linha, já no formato do sistema; o tipo de ingresso vem dos participantes.
+ * Devolve um pedido por linha, já no formato do sistema; o nome do produto e o preço de cada ingresso vêm dos participantes.
  */
 const API = "https://api.sympla.com.br/public/v1.6.0";
 
@@ -18,11 +18,12 @@ type SymplaOrder = {
   id: string; order_date: string; order_status: string; discount_code?: string | null;
   order_total_sale_price?: number | null; buyer_first_name?: string; buyer_last_name?: string; buyer_email?: string;
 };
-type SymplaParticipant = { order_id: string; ticket_name?: string | null };
+type SymplaParticipant = { order_id: string; ticket_name?: string | null; ticket_sale_price?: number | null };
 
 export type SymplaSale = {
   orderCode: string; buyerName: string; email: string; ticketName: string; quantity: number;
   amount: number; date: string; status: "aprovado" | "pendente" | "cancelado"; coupon?: string;
+  items: { name: string; price: number; quantity: number }[];
 };
 
 async function get<T>(path: string, token: string): Promise<T> {
@@ -87,24 +88,26 @@ export async function GET(req: NextRequest) {
       all<SymplaParticipant>(`${base}/participants?cancelled_filter=include&timezone=America/Sao_Paulo&page_size=500&sort=asc`, token),
     ]);
 
-    // ingressos de cada pedido: quantidade e tipo (o mais frequente, se o pedido misturar tipos)
-    const byOrder = new Map<string, Map<string, number>>();
+    // ingressos de cada pedido, agrupados por produto e preço
+    const byOrder = new Map<string, Map<string, SymplaSale["items"][number]>>();
     for (const p of parts) {
-      const m = byOrder.get(p.order_id) ?? new Map<string, number>();
-      const t = (p.ticket_name ?? "").trim();
-      m.set(t, (m.get(t) ?? 0) + 1);
+      const m = byOrder.get(p.order_id) ?? new Map<string, SymplaSale["items"][number]>();
+      const name = (p.ticket_name ?? "").trim(), price = Number(p.ticket_sale_price) || 0;
+      const item = m.get(`${name}|${price}`) ?? { name, price, quantity: 0 };
+      item.quantity++;
+      m.set(`${name}|${price}`, item);
       byOrder.set(p.order_id, m);
     }
 
     const sales: SymplaSale[] = orders.map((o) => {
-      const m = byOrder.get(o.id);
-      const quantity = m ? [...m.values()].reduce((a, n) => a + n, 0) : 1;
-      const ticketName = m ? [...m.entries()].sort((a, b) => b[1] - a[1])[0][0] : "";
+      const items = [...(byOrder.get(o.id)?.values() ?? [])].sort((a, b) => a.name.localeCompare(b.name) || a.price - b.price);
+      const quantity = items.reduce((a, i) => a + i.quantity, 0);
+      const ticketName = [...items].sort((a, b) => b.quantity - a.quantity)[0]?.name ?? "";
       return {
         orderCode: o.id,
         buyerName: [o.buyer_first_name, o.buyer_last_name].filter(Boolean).join(" ").trim(),
         email: (o.buyer_email ?? "").trim().toLowerCase(),
-        ticketName, quantity: Math.max(1, quantity),
+        ticketName, quantity: Math.max(1, quantity), items,
         amount: Number(o.order_total_sale_price) || 0,
         date: String(o.order_date ?? "").slice(0, 10),
         status: statusOf(o.order_status),

@@ -28,6 +28,7 @@ export const events: EventEdition[] = [{
   address: "R. Beatriz Larragoiti Lucas, s/n · Cidade Nova", city: "Rio de Janeiro", state: "RJ",
   status: "vendas-abertas", siteUrl: "https://smartsummit.com.br",
   symplaUrl: "https://www.sympla.com.br/evento/smart-summit-2027/3645571",
+  partySymplaUrl: "3687656", partyRevenueGoal: 407000,
   notes: "Edição comemorativa de 10 anos.", ticketGoal: 10000, revenueGoal: 6500000,
 }];
 

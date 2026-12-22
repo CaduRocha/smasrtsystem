@@ -29,6 +29,9 @@ export interface EventEdition {
   notes?: string;
   ticketGoal: number;
   revenueGoal: number;
+  /** Festa de 10 anos: link ou número do outro evento na Sympla, e a meta de receita dela. */
+  partySymplaUrl?: string;
+  partyRevenueGoal?: number;
 }
 
 // ---------- Conteúdo ----------
@@ -200,6 +203,11 @@ export interface TicketCategory {
   perks: string[];
 }
 export type TicketSaleStatus = "aprovado" | "pendente" | "cancelado";
+export interface TicketItem {
+  name: string; // produto vendido, como está na Sympla
+  price: number; // por ingresso
+  quantity: number;
+}
 export interface TicketSale {
   id: ID;
   eventId: ID;
@@ -213,6 +221,10 @@ export interface TicketSale {
   date: ISODate;
   status: TicketSaleStatus;
   coupon?: string;
+  /** Só nos pedidos sincronizados pela API da Sympla. */
+  items?: TicketItem[];
+  /** De qual evento da Sympla veio. Sem valor = evento principal. */
+  source?: "evento" | "festa";
   importId: ID;
 }
 export interface TicketImport {

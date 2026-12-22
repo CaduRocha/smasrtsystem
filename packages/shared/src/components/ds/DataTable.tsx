@@ -21,12 +21,13 @@ export type Column<T> = {
  * Os filtros ficam com a tela (ela entrega as linhas já filtradas).
  */
 export function DataTable<T extends { id: string }>({
-  rows, columns, loading, toolbar, toolbarRight, onRowClick, selectable, bulk, pageSize = 10, empty, defaultSort, label, compact, rowClass,
+  rows, columns, loading, toolbar, toolbarRight, onRowClick, selectable, bulk, pageSize = 10, empty, defaultSort, label, compact, rowClass, className,
 }: {
   rows: T[]; columns: Column<T>[]; loading?: boolean; toolbar?: ReactNode; toolbarRight?: ReactNode; onRowClick?: (r: T) => void;
   selectable?: boolean; bulk?: (ids: string[], clear: () => void) => ReactNode; pageSize?: number;
   empty?: { title: string; text: string; action?: ReactNode }; defaultSort?: { key: string; dir: "asc" | "desc" }; label: string; compact?: boolean;
   rowClass?: (r: T) => string | undefined;
+  className?: string;
 }) {
   const [sort, setSort] = useState(defaultSort);
   const [page, setPage] = useState(1);
@@ -73,7 +74,7 @@ export function DataTable<T extends { id: string }>({
         </div>
       ) : null}
       <div className="tbl-scroll">
-        <table className={cx("tbl tbl--cards", compact && "tbl--compact")}>
+        <table className={cx("tbl tbl--cards", compact && "tbl--compact", className)}>
           <colgroup>
             {selectable && <col style={{ width: 48 }} />}
             {columns.map((c) => <col key={c.key} style={{ width: c.width }} className={c.hideOnMobile ? "hide-sm" : undefined} />)}

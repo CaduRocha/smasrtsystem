@@ -1,4 +1,5 @@
 "use client";
+import { freeQty, paidQty } from "@/lib/tickets";
 import Link from "next/link";
 import { useMemo } from "react";
 import { db } from "@/lib/data";
@@ -27,8 +28,9 @@ export default function DashboardPage() {
   const loading = sp.loading || so.loading || sales.loading || booths.loading || tasks.loading;
 
   const m = useMemo(() => {
-    const ok = sales.items.filter((s) => s.status === "aprovado");
-    const tickets = ok.reduce((a, s) => a + s.quantity, 0);
+    const ok = sales.items.filter((s) => s.status === "aprovado" && s.source !== "festa"); // a festa tem meta própria, em Vendas
+    const tickets = ok.reduce((a, s) => a + paidQty(s), 0); // cortesias ficam fora da meta
+    const courtesies = ok.reduce((a, s) => a + freeQty(s), 0);
     const ticketRev = ok.reduce((a, s) => a + s.amount, 0);
     const boothSold = booths.items.filter((b) => b.status === "vendido");
     // evolução semanal acumulada
@@ -44,7 +46,7 @@ export default function DashboardPage() {
     }
     const SP_FLOW = [["pre-cadastro", "Cadastro recebido"], ["em-analise", "Em análise"], ["convidado", "Convidado"], ["em-negociacao", "Em negociação"], ["confirmado", "Confirmado"]] as const;
     return {
-      tickets, ticketRev, boothSold,
+      tickets, courtesies, ticketRev, boothSold,
       weeks, cum,
       byCat: tcat.items.map((c, i) => ({ label: c.name, value: ok.filter((s) => s.categoryId === c.id).reduce((a, s) => a + s.quantity, 0), color: seriesColor(i) })),
       bySpeaker: SP_FLOW.map(([k, label], i) => ({ label, value: sp.items.filter((s) => s.status === k).length, color: seriesColor(i) })),
@@ -74,7 +76,7 @@ export default function DashboardPage() {
       )}
 
       <KpiPanel loading={loading} label="Vendas e receita" items={[
-        { label: "Ingressos vendidos", value: num(m.tickets), hint: `${pct((m.tickets / goal) * 100)} da meta de ${num(goal)}` },
+        { label: "Ingressos vendidos", value: num(m.tickets), hint: `${pct((m.tickets / goal) * 100)} da meta de ${num(goal)} · ${num(m.courtesies)} cortesias à parte` },
         { label: "Receita de ingressos", value: brlShort(m.ticketRev), hint: "Pedidos aprovados na Sympla", tip: "Valor bruto dos pedidos aprovados importados da Sympla, antes da taxa." },
         { label: "Camarotes vendidos", value: `${num(m.boothSold.length)} de ${num(booths.items.length)}`, hint: brlShort(m.boothSold.reduce((a, b) => a + b.price, 0)) + " em camarotes" },
       ]} />
