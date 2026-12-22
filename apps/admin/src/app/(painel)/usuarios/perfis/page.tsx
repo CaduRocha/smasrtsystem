@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { db, ROLE_IDS } from "@/lib/data";
 import { ACTIONS, MODULES, type Action, type ModuleKey, type Role } from "@/lib/data/types";
 import { useCollection } from "@/lib/use-collection";
+import { useAdmin } from "@/components/admin/AdminContext";
+import { MyProfile } from "@/components/admin/MyProfile";
 import { Alert, Button, Checkbox, Count, PageHeader, Tabs, Tag } from "@/components/ds/primitives";
 import { ConfirmDialog, Modal, useToast } from "@/components/ds/overlays";
 import { TextArea, TextField } from "@/components/ds/fields";
@@ -16,7 +18,15 @@ const ACT_LABEL: Record<Action, string> = { ver: "Ver", criar: "Criar", editar: 
 // ações que não fazem sentido em certos módulos
 const NA: Partial<Record<ModuleKey, Action[]>> = { dashboard: ["criar", "editar", "excluir", "importar", "publicar"], tarefas: ["publicar", "importar"], usuarios: ["publicar", "importar"], camarotes: ["publicar", "importar"], ingressos: ["publicar", "criar"], palcos: ["publicar", "importar"], eventos: ["importar"] };
 
-export default function RolesPage() {
+/** Sem "Ver" em Usuários e permissões, a pessoa só enxerga o próprio perfil. */
+export default function Page() {
+  const { role, can } = useAdmin();
+  if (!role) return null; // ainda carregando: não mostra nada antes de saber a permissão
+  return can("usuarios") ? <RolesPage /> : <MyProfile />;
+}
+
+function RolesPage() {
+  const canEdit = useAdmin().can("usuarios", "editar");
   const toast = useToast();
   const router = useRouter();
   const roles = useCollection(db.roles);
@@ -47,7 +57,7 @@ export default function RolesPage() {
     <>
       <PageHeader crumbs={[{ label: "Administração" }, { label: "Usuários e permissões", href: "/usuarios" }, { label: "Perfis" }]} title="Usuários e permissões"
         description="Controle por módulo e por ação. O menu mostra só os módulos que o perfil pode ver."
-        actions={<Button variant="primary" icon="plus" onClick={() => setCreating({ name: "", description: "" })}>Novo perfil</Button>} />
+        actions={canEdit && <Button variant="primary" icon="plus" onClick={() => setCreating({ name: "", description: "" })}>Novo perfil</Button>} />
       <Tabs label="Seções" value="perfis" onChange={(v) => v === "usuarios" && router.push("/usuarios")} items={[{ value: "usuarios", label: "Usuários", count: users.items.length }, { value: "perfis", label: "Perfis e permissões", count: roles.items.length }]} />
       <div className="perm-layout">
         <section className="panel rolelist ds-text-backoffice-body-md" aria-label="Perfis">
@@ -61,8 +71,8 @@ export default function RolesPage() {
         <section className="panel perm ds-text-backoffice-body-md" aria-label={`Permissões de ${draft?.name ?? ""}`}>
           <div className="ph">
             <div><h2 className="ds-text-backoffice-heading-md">{draft?.name}</h2><p className="ds-text-backoffice-body-sm muted">{draft?.system ? "Perfil inicial do sistema · pode ser ajustado" : "Perfil personalizado"}</p></div>
-            {!draft?.system && <Button size="sm" variant="tertiary" icon="trash" onClick={() => setDel(true)}>Excluir perfil</Button>}
-            <Button size="sm" variant="primary" disabled={!dirty || isAdmin} onClick={async () => { if (draft) { await roles.update(draft.id, draft); setDirty(false); toast(`Permissões de ${draft.name} salvas.`, { icon: "check-circle" }); } }}>Salvar permissões</Button>
+            {canEdit && !draft?.system && <Button size="sm" variant="tertiary" icon="trash" onClick={() => setDel(true)}>Excluir perfil</Button>}
+            {canEdit && <Button size="sm" variant="primary" disabled={!dirty || isAdmin} onClick={async () => { if (draft) { await roles.update(draft.id, draft); setDirty(false); toast(`Permissões de ${draft.name} salvas.`, { icon: "check-circle" }); } }}>Salvar permissões</Button>}
           </div>
           {isAdmin && <div className="pbody"><Alert tone="info" title="Administrador da edição tem acesso total">Para garantir que sempre exista alguém capaz de gerenciar a edição, este perfil não pode ser reduzido.</Alert></div>}
           <div className="tbl-scroll">

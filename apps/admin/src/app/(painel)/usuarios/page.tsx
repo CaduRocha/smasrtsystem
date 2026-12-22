@@ -8,11 +8,19 @@ import { DataTable, SearchInput, matchText } from "@/components/ds/DataTable";
 import { Alert, Button, KpiPanel, PageHeader, Person, Tabs, Tag } from "@/components/ds/primitives";
 import { ConfirmDialog, Drawer, RowMenu, useToast } from "@/components/ds/overlays";
 import { Select, TextField } from "@/components/ds/fields";
+import { MyProfile } from "@/components/admin/MyProfile";
 import { StatusTag } from "@/components/admin/status";
 import { useRouter } from "next/navigation";
 import { num } from "@/lib/format";
 
-export default function UsersPage() {
+/** Sem "Ver" em Usuários e permissões, a pessoa só enxerga o próprio perfil. */
+export default function Page() {
+  const { role, can } = useAdmin();
+  if (!role) return null; // ainda carregando: não mostra nada antes de saber a permissão
+  return can("usuarios") ? <UsersPage /> : <MyProfile />;
+}
+
+function UsersPage() {
   const toast = useToast();
   const router = useRouter();
   const { user: me, can } = useAdmin();
@@ -88,7 +96,7 @@ export default function UsersPage() {
   return (
     <>
       <PageHeader crumbs={[{ label: "Administração" }, { label: "Usuários e permissões" }]} title="Usuários e permissões" description="Cada usuário fica vinculado a uma edição e só acessa os dados dela."
-        actions={<Button variant="primary" icon="user-plus" onClick={() => { setErr({}); setEdit({ name: "", email: "", status: "convidado", roleId: ROLE_IDS.marketing, eventId: EVENT_ID, lastAccess: "Nunca acessou" }); }}>Convidar usuário</Button>} />
+        actions={can("usuarios", "criar") && <Button variant="primary" icon="user-plus" onClick={() => { setErr({}); setEdit({ name: "", email: "", status: "convidado", roleId: ROLE_IDS.marketing, eventId: EVENT_ID, lastAccess: "Nunca acessou" }); }}>Convidar usuário</Button>} />
       <Tabs label="Seções" value="usuarios" onChange={(v) => v === "perfis" && router.push("/usuarios/perfis")} items={[{ value: "usuarios", label: "Usuários", count: users.items.length }, { value: "perfis", label: "Perfis e permissões", count: roles.items.length }]} />
       <KpiPanel loading={users.loading} items={[
         { label: "Usuários na edição 2027", value: num(users.items.filter((u) => u.eventId === EVENT_ID).length) },
@@ -108,14 +116,14 @@ export default function UsersPage() {
           { key: "l", header: "Último acesso", width: 150, render: (u) => u.lastAccess, hideOnMobile: true },
           { key: "s", header: "Status", width: 120, sortValue: (u) => u.status, render: (u) => <StatusTag status={u.status} label={u.status === "convidado" ? "Convidado" : undefined} /> },
           { key: "a", header: "", width: 64, render: (u) => <span className="act-cell" onClick={(e) => e.stopPropagation()}><RowMenu label={`Ações de ${u.name}`} items={[
-            { label: "Editar", icon: "pencil-simple", onClick: () => setEdit({ ...u }) },
+            { label: "Editar", icon: "pencil-simple", disabled: !can("usuarios", "editar"), onClick: () => setEdit({ ...u }) },
             { label: "Reenviar convite", icon: "paper-plane-tilt", disabled: !canInvite(u) || sending === u.id, onClick: () => resend(u) },
-            { label: u.status === "inativo" ? "Reativar" : "Desativar acesso", icon: u.status === "inativo" ? "check-circle" : "lock-simple", danger: u.status !== "inativo", disabled: u.id === me?.id, onClick: () => (u.status === "inativo" ? (users.update(u.id, { status: "ativo" }), toast("Acesso reativado.")) : setOff(u)) },
+            { label: u.status === "inativo" ? "Reativar" : "Desativar acesso", icon: u.status === "inativo" ? "check-circle" : "lock-simple", danger: u.status !== "inativo", disabled: u.id === me?.id || !can("usuarios", "editar"), onClick: () => (u.status === "inativo" ? (users.update(u.id, { status: "ativo" }), toast("Acesso reativado.")) : setOff(u)) },
             { label: "Excluir usuário", icon: "trash", danger: true, disabled: !canDelete(u), onClick: () => setDel(u) },
           ]} /></span> },
         ]} />
       <Drawer open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? edit.name : "Convidar usuário"} subtitle={edit?.id ? edit.email : "A pessoa recebe um e-mail para criar a própria senha."}
-        footer={<>{edit?.id && canDelete(edit as AppUser) && <Button variant="tertiary" icon="trash" className="grow" onClick={() => setDel(edit as AppUser)}>Excluir</Button>}<Button variant="tertiary" onClick={() => setEdit(null)}>Cancelar</Button><Button variant="primary" icon={edit?.id ? undefined : "paper-plane-tilt"} onClick={save}>{edit?.id ? "Salvar" : "Enviar convite"}</Button></>}>
+        footer={<>{edit?.id && canDelete(edit as AppUser) && <Button variant="tertiary" icon="trash" className="grow" onClick={() => setDel(edit as AppUser)}>Excluir</Button>}<Button variant="tertiary" onClick={() => setEdit(null)}>Cancelar</Button>{(!edit?.id || can("usuarios", "editar")) && <Button variant="primary" icon={edit?.id ? undefined : "paper-plane-tilt"} onClick={save}>{edit?.id ? "Salvar" : "Enviar convite"}</Button>}</>}>
         {edit && <>
           <TextField label="Nome" value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} error={err.name} />
           <TextField label="E-mail" value={edit.email} onChange={(v) => setEdit({ ...edit, email: v })} error={err.email} readOnly={!!edit.id} help={edit.id ? "O e-mail é o login e não muda." : undefined} />
