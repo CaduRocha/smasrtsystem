@@ -169,10 +169,10 @@ export default function SponsorsPage() {
   return (
     <>
       <PageHeader crumbs={[{ label: "Conteúdo" }, { label: "Patrocinadores" }]} title="Patrocinadores" description="Cotas comerciais, arquivos de marca e publicação no site."
-        actions={tab === "leads" ? <Button icon="download-simple" disabled={!leadRows.length} onClick={() => { downloadCsv("leads-patrocinio-2027.csv", ["Recebido em", "Nome", "Empresa", "E-mail", "Telefone", "Cota de interesse", "Mensagem", "Já é patrocinador"], leadRows.map((l) => [l.createdAt, l.name, l.company, l.email, l.phone, l.interest || "Ainda não sabe", l.message, sponsorOf(l) ? "Sim" : "Não"])); toast("Leads exportados em CSV."); }}>Exportar</Button>
+        actions={tab === "leads" ? <Button className="hide-sm" icon="download-simple" disabled={!leadRows.length} onClick={() => { downloadCsv("leads-patrocinio-2027.csv", ["Recebido em", "Nome", "Empresa", "E-mail", "Telefone", "Cota de interesse", "Mensagem", "Já é patrocinador"], leadRows.map((l) => [l.createdAt, l.name, l.company, l.email, l.phone, l.interest || "Ainda não sabe", l.message, sponsorOf(l) ? "Sim" : "Não"])); toast("Leads exportados em CSV."); }}>Exportar</Button>
         : tab === "lista" ? <>
-          <Button icon="upload-simple" onClick={() => setImp(true)}>Importar</Button>
-          <Button icon="download-simple" onClick={() => { downloadCsv("patrocinadores-2027.csv", ["Empresa", "Cota", "Site", "Logo enviado", "Publicado no site", "Observações"], rows.map((s) => [s.company, catName(s.categoryId), s.website, s.logoUrl ? "Sim" : "Não", s.published ? "Sim" : "Não", s.notes])); toast("Patrocinadores exportados em CSV."); }}>Exportar</Button>
+          <Button className="hide-sm" icon="upload-simple" onClick={() => setImp(true)}>Importar</Button>
+          <Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("patrocinadores-2027.csv", ["Empresa", "Cota", "Site", "Logo enviado", "Publicado no site", "Observações"], rows.map((s) => [s.company, catName(s.categoryId), s.website, s.logoUrl ? "Sim" : "Não", s.published ? "Sim" : "Não", s.notes])); toast("Patrocinadores exportados em CSV."); }}>Exportar</Button>
           <Button variant="primary" icon="plus" onClick={() => { setErr({}); setEdit(blank(cats.items[3]?.id ?? "")); }}>Novo patrocinador</Button>
         </> : <Button variant="primary" icon="plus" onClick={async () => { const c = await cats.create({ eventId: EVENT_ID, name: "Nova cota", order: cats.items.length + 1, price: 0, slots: 1, benefits: [] }); setCatEdit(c); }}>Nova cota</Button>} />
       <KpiPanel loading={sp.loading} items={[
@@ -188,7 +188,7 @@ export default function SponsorsPage() {
           empty={{ title: lq ? "Nenhum lead encontrado" : "Nenhum lead ainda", text: lq ? "Tente outro termo de busca." : "Quem preencher o formulário “Seja patrocinador” do site aparece aqui." }}
           columns={[
             { key: "d", header: "Recebido em", width: 160, sortValue: (l) => stampKey(l.createdAt), render: (l) => <span className="nowrap">{l.createdAt}</span> },
-            { key: "n", header: "Nome", width: "24%", sortValue: (l) => l.name, render: (l) => <span className="person-cell__tx"><span className="ellipsis">{l.name}</span><span className="ds-text-backoffice-body-sm muted ellipsis">{l.email}</span></span> },
+            { key: "n", header: "Nome", mobileTitle: true, width: "24%", sortValue: (l) => l.name, render: (l) => <span className="person-cell__tx"><span className="ellipsis">{l.name}</span><span className="ds-text-backoffice-body-sm muted ellipsis">{l.email}</span></span> },
             { key: "c", header: "Empresa", sortValue: (l) => l.company, render: (l) => <span className="ellipsis">{l.company || <span className="muted">—</span>}</span> },
             { key: "i", header: "Cota de interesse", width: 168, sortValue: (l) => l.interest, render: (l) => (l.interest ? l.interest : <span className="muted">Ainda não sabe</span>) },
             { key: "p", header: "Telefone", width: 156, render: (l) => (l.phone ? <span className="nowrap">{l.phone}</span> : <span className="muted">—</span>), hideOnMobile: true },

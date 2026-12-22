@@ -65,14 +65,22 @@ export async function requestPasswordReset(email: string) {
 
 /**
  * Volta de link de e-mail (recuperação de senha ou convite). Retorna "new-password" quando a pessoa
- * precisa definir a senha.
+ * precisa definir a senha, ou "expired" quando o link não vale mais.
+ *
+ * Os e-mails trazem ?token_hash=…: ele só é validado quando a pessoa salva a senha (ver
+ * setNewPassword), para filtros de e-mail que abrem os links não gastarem o uso único.
  */
-export async function handleAuthRedirect(): Promise<"new-password" | null> {
+export async function handleAuthRedirect(): Promise<"new-password" | "expired" | null> {
   if (IS_MOCK || typeof window === "undefined") return null;
   const sb = getSupabase();
   const url = new URL(window.location.href);
   const hash = new URLSearchParams(url.hash.slice(1));
   const code = url.searchParams.get("code");
+  if (url.searchParams.has("token_hash")) return "new-password";
+  if (hash.get("error_code") || url.searchParams.get("error_code")) {
+    history.replaceState(null, "", url.pathname);
+    return "expired";
+  }
   if (hash.get("access_token") && hash.get("refresh_token")) {
     await sb.auth.setSession({ access_token: hash.get("access_token")!, refresh_token: hash.get("refresh_token")! });
     history.replaceState(null, "", url.pathname);
@@ -82,6 +90,8 @@ export async function handleAuthRedirect(): Promise<"new-password" | null> {
     const { error } = await sb.auth.exchangeCodeForSession(code);
     history.replaceState(null, "", url.pathname);
     if (!error) return "new-password";
+    // a biblioteca pode ter trocado o código sozinha ao iniciar: se há sessão e o link é de redefinição, segue
+    if (url.searchParams.has("reset") && (await sb.auth.getSession()).data.session) return "new-password";
   }
   return null;
 }
@@ -89,6 +99,14 @@ export async function handleAuthRedirect(): Promise<"new-password" | null> {
 export async function setNewPassword(password: string): Promise<SignInResult> {
   if (IS_MOCK) return { ok: true };
   const sb = getSupabase();
+  const url = new URL(window.location.href);
+  const token_hash = url.searchParams.get("token_hash");
+  if (token_hash) {
+    const type = url.searchParams.get("type") === "recovery" ? "recovery" : "invite";
+    const { error: otp } = await sb.auth.verifyOtp({ token_hash, type });
+    if (otp) return { ok: false, error: "Este link expirou ou já foi usado. Volte ao login e use “Esqueci minha senha”." };
+    history.replaceState(null, "", url.pathname); // validado: não repetir se a senha for recusada
+  }
   const { error } = await sb.auth.updateUser({ password });
   if (error) return { ok: false, error: "Não deu para salvar a senha. Use pelo menos 8 caracteres e tente de novo." };
   await sb.rpc("touch_last_access");

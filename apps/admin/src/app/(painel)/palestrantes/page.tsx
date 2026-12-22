@@ -246,8 +246,8 @@ export default function SpeakersPage() {
         description="Cadastros do site, curadoria, artes de marketing e publicação da edição 2027."
         actions={<>
           <a className="btn btn--tertiary ds-text-backoffice-label-md" href={adminUrl("/seja-palestrante")} target="_blank" rel="noreferrer"><Icon name="link" />Formulário público</a>
-          {can("palestrantes", "importar") && <Button icon="upload-simple" onClick={() => setImportOpen(true)}>Importar</Button>}
-          <Button icon="download-simple" onClick={() => exportCsv(rows)}>Exportar</Button>
+          {can("palestrantes", "importar") && <Button className="hide-sm" icon="upload-simple" onClick={() => setImportOpen(true)}>Importar</Button>}
+          <Button className="hide-sm" icon="download-simple" onClick={() => exportCsv(rows)}>Exportar</Button>
           {can("palestrantes", "criar") && <Button variant="primary" icon="plus" onClick={() => openEdit(blank())}>Novo palestrante</Button>}
         </>} />
 
@@ -289,7 +289,7 @@ export default function SpeakersPage() {
             <Select label="Mudar status" hideLabel size="sm" value="" placeholder="Mudar status" options={STATUS_OPTS} onChange={(v) => { ids.forEach((id) => update(id, { status: v })); toast(`${ids.length} palestrantes: ${statusLabel(v)}.`); clear(); }} />
             <Button size="sm" icon="globe" onClick={() => { ids.forEach((id) => update(id, { published: true })); toast(`${ids.length} publicados no site.`); clear(); }}>Publicar</Button>
             <Button size="sm" icon="eye-slash" onClick={() => { ids.forEach((id) => update(id, { published: false })); toast(`${ids.length} ocultados do site.`); clear(); }}>Ocultar</Button>
-            <Button size="sm" icon="download-simple" onClick={() => exportCsv(items.filter((s) => ids.includes(s.id)))}>Exportar</Button>
+            <Button className="hide-sm" size="sm" icon="download-simple" onClick={() => exportCsv(items.filter((s) => ids.includes(s.id)))}>Exportar</Button>
           </>}
           empty={q || status || pub || cat || source ? { title: "Nenhum palestrante para os filtros", text: "Revise a busca ou limpe os filtros.", action: <Button onClick={() => { setQ(""); setStatus(""); setPub(""); setCat(""); setSource(""); }}>Limpar filtros</Button> } : { title: "Nenhum palestrante ainda", text: "Cadastre o primeiro, importe uma planilha ou divulgue o formulário “Seja palestrante”.", action: <Button variant="primary" icon="plus" onClick={() => openEdit(blank())}>Novo palestrante</Button> }} />
       )}

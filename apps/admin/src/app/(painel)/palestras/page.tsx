@@ -149,7 +149,7 @@ export default function TalksPage() {
     <>
       <PageHeader crumbs={[{ label: "Conteúdo" }, { label: "Palestras" }]} title="Palestras" description="Conteúdos da edição, independentes da grade. Uma palestra pode ter vários palestrantes."
         actions={tab !== "trilhas"
-          ? <><Button icon="download-simple" onClick={() => { downloadCsv("palestras-2027.csv", ["Título", "Território/Trilha", "Formato", "Tags", "Palestrantes", "Status"], rows.map((t) => [t.title, trackOf(t.trackId)?.name, t.format, (t.tags ?? []).join(", "), t.speakers.map((s) => spName(s.speakerId)).join(", "), statusLabel(t.status)])); toast("Palestras exportadas em CSV."); }}>Exportar</Button>
+          ? <><Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("palestras-2027.csv", ["Título", "Território/Trilha", "Formato", "Tags", "Palestrantes", "Status"], rows.map((t) => [t.title, trackOf(t.trackId)?.name, t.format, (t.tags ?? []).join(", "), t.speakers.map((s) => spName(s.speakerId)).join(", "), statusLabel(t.status)])); toast("Palestras exportadas em CSV."); }}>Exportar</Button>
             <Button variant="primary" icon="plus" onClick={() => openTalk(null)}>Nova palestra</Button></>
           : <Button variant="primary" icon="plus" onClick={() => setTrEdit({ eventId: EVENT_ID, name: "", description: "", color: (tracks.items.length % 8) + 1 })}>Novo território/trilha</Button>} />
       <Tabs label="Visões" value={tab} onChange={setTab} items={[{ value: "palestras", label: "Palestras", count: talks.items.length }, { value: "kanban", label: "Kanban" }, { value: "trilhas", label: "Territórios/Trilhas", count: tracks.items.length }]} />

@@ -27,7 +27,12 @@ export function LoginScreen() {
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"login" | "reset" | "sent" | "new">("login");
   const [pass2, setPass2] = useState("");
-  useEffect(() => { handleAuthRedirect().then((m) => m === "new-password" && setMode("new")); }, []);
+  useEffect(() => {
+    handleAuthRedirect().then((m) => {
+      if (m === "new-password") setMode("new");
+      if (m === "expired") setErr({ form: "Este link expirou ou já foi usado. Use “Esqueci minha senha” para receber um novo." });
+    });
+  }, []);
   const [tries, setTries] = useState(0);
 
   const submit = async (e: React.FormEvent) => {

@@ -2,11 +2,12 @@
 import { siteUrl } from "@/lib/urls";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ds/Icon";
-import { Avatar, IconButton, cx, useDismiss } from "@/components/ds/primitives";
+import { Avatar, IconButton, cx } from "@/components/ds/primitives";
 import { Popover, ToastProvider } from "@/components/ds/overlays";
-import { ALL_LINKS, NAV } from "./nav";
+import { NAV } from "./nav";
+import { BottomNav } from "./BottomNav";
 import { AdminProvider, useAdmin } from "./AdminContext";
 import { ThemeSwitch, setThemePref, useTheme } from "./Theme";
 import { db, IS_MOCK } from "@/lib/data";
@@ -19,7 +20,7 @@ function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path === href;
 }
 
-function Menu({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggle: () => void; onNavigate: () => void }) {
+function Menu({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const path = usePathname();
   const { can, event } = useAdmin();
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -31,7 +32,7 @@ function Menu({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggl
     <nav className={cx("menu", collapsed && "is-collapsed")} aria-label="Menu principal">
       <div className="menu__top">
         {!collapsed && (
-          <Link href="/" className="logo ds-text-backoffice-heading-md" onClick={onNavigate}>
+          <Link href="/" className="logo ds-text-backoffice-heading-md">
             SmartSummit<span className="logo__ev ds-text-backoffice-label-sm">Backoffice</span>
           </Link>
         )}
@@ -58,7 +59,7 @@ function Menu({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggl
                       {isOpen && (
                         <div className="msubwrap">
                           {i.children.map((c) => (
-                            <Link key={c.href} href={c.href} className="msub" aria-current={c.href === path ? "page" : undefined} onClick={onNavigate}>
+                            <Link key={c.href} href={c.href} className="msub" aria-current={c.href === path ? "page" : undefined}>
                               <span className="msub__label">{c.label}</span>
                             </Link>
                           ))}
@@ -69,7 +70,7 @@ function Menu({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggl
                 }
                 return (
                   <Link key={i.label} href={i.href} className="mbtn" title={collapsed ? i.label : undefined}
-                    aria-current={isActive(path, i.href) || childActive ? "page" : undefined} onClick={onNavigate}>
+                    aria-current={isActive(path, i.href) || childActive ? "page" : undefined}>
                     <Icon name={i.icon} />
                     <span className="mbtn__label">{i.label}</span>
                   </Link>
@@ -188,9 +189,6 @@ function UserMenu() {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [navOpen, setNavOpen] = useState(false);
-  const path = usePathname();
-  useEffect(() => setNavOpen(false), [path]);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px) and (max-width: 1039px)");
     const f = () => setCollapsed(mq.matches);
@@ -198,19 +196,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
     mq.addEventListener("change", f);
     return () => mq.removeEventListener("change", f);
   }, []);
-  const toggle = useMemo(() => () => {
-    if (window.matchMedia("(max-width: 767px)").matches) setNavOpen(false);
-    else setCollapsed((c) => !c);
-  }, []);
   return (
     <AdminProvider>
       <ToastProvider>
-        <div className={cx("shell", navOpen && "is-nav-open")} onClick={(e) => { if (navOpen && e.target === e.currentTarget) setNavOpen(false); }}>
-          <Menu collapsed={collapsed && !navOpen} onToggle={toggle} onNavigate={() => setNavOpen(false)} />
+        <div className="shell">
+          <Menu collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
           <div className="work">
             <header className="topbar">
               <div className="topbar__l">
-                <IconButton icon="list" label="Abrir menu" className="menu-toggle" onClick={() => setNavOpen(true)} />
                 <EventSwitcher />
               </div>
               <div className="topbar__right">
@@ -223,6 +216,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </header>
             <main className="main ds-text-backoffice-body-md" id="conteudo">{children}</main>
           </div>
+          <BottomNav />
         </div>
       </ToastProvider>
     </AdminProvider>

@@ -64,7 +64,7 @@ export default function DashboardPage() {
     <>
       <PageHeader big title={`Olá, ${user?.name.split(" ")[0] ?? ""}`}
         description={event ? <>Faltam <b>{days} dias</b> para o {event.name} · {dateBR(event.startDate)} e {dateBR(event.endDate)} · {event.venue}</> : "Carregando…"}
-        actions={<><Button href="/vendas" icon="upload-simple">Importar vendas Sympla</Button><Button variant="primary" href="/programacao" icon="calendar-blank">Abrir programação</Button></>} />
+        actions={<><Button variant="primary" href="/programacao" icon="calendar-blank">Abrir programação</Button></>} />
 
       {conflicts.length > 0 && (
         <Alert tone="critical" title={`${conflicts.length} ${conflicts.length === 1 ? "conflito" : "conflitos"} na programação`}

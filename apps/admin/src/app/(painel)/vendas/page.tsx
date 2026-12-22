@@ -123,8 +123,8 @@ export default function SalesPage() {
       <PageHeader crumbs={[{ label: "Comercial" }, { label: "Vendas de ingressos" }]} title="Vendas de ingressos"
         description={<>Pedidos da Sympla, sincronizados pela API ao abrir a tela. {sync.busy ? "Sincronizando…" : sync.at ? `Última sincronização: hoje às ${sync.at}.` : `Última atualização: ${imps.items[0]?.importedAt ?? "—"}.`}</>}
         actions={<>
-          <Button icon="download-simple" onClick={() => { downloadCsv("vendas-2027.csv", ["Pedido", "Comprador", "E-mail", "Categoria", "Qtd", "Valor", "Data", "Situação", "Cupom"], rows.map((s) => [s.orderCode, s.buyerName, s.email, catName(s.categoryId), s.quantity, s.amount.toFixed(2).replace(".", ","), dateBR(s.date), statusLabel(s.status), s.coupon])); toast(`${num(rows.length)} pedidos exportados.`); }}>Exportar relatório</Button>
-          <Button icon="upload-simple" onClick={() => setImp(true)}>Importar planilha</Button>
+          <Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("vendas-2027.csv", ["Pedido", "Comprador", "E-mail", "Categoria", "Qtd", "Valor", "Data", "Situação", "Cupom"], rows.map((s) => [s.orderCode, s.buyerName, s.email, catName(s.categoryId), s.quantity, s.amount.toFixed(2).replace(".", ","), dateBR(s.date), statusLabel(s.status), s.coupon])); toast(`${num(rows.length)} pedidos exportados.`); }}>Exportar relatório</Button>
+          <Button className="hide-sm" icon="upload-simple" onClick={() => setImp(true)}>Importar planilha</Button>
           <Button variant="primary" icon="arrows-clockwise" loading={sync.busy} onClick={() => void syncSympla()}>Sincronizar com a Sympla</Button>
         </>} />
       {sync.error && <Alert tone="critical" title="Não foi possível sincronizar com a Sympla">{sync.error}</Alert>}

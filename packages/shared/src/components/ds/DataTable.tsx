@@ -11,6 +11,8 @@ export type Column<T> = {
   num?: boolean;
   width?: number | string;
   hideOnMobile?: boolean;
+  /** Título do cartão no celular. Sem indicação, vale a primeira coluna. */
+  mobileTitle?: boolean;
 };
 
 /**
@@ -49,6 +51,8 @@ export function DataTable<T extends { id: string }>({
   const allOn = view.length > 0 && view.every((r) => sel.includes(r.id));
   const someOn = view.some((r) => sel.includes(r.id));
 
+  const titleKey = (columns.find((c) => c.mobileTitle) ?? columns[0])?.key;
+
   const toggleSort = (key: string) =>
     setSort((s) => (s?.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
 
@@ -69,7 +73,7 @@ export function DataTable<T extends { id: string }>({
         </div>
       ) : null}
       <div className="tbl-scroll">
-        <table className={cx("tbl", compact && "tbl--compact")}>
+        <table className={cx("tbl tbl--cards", compact && "tbl--compact")}>
           <colgroup>
             {selectable && <col style={{ width: 48 }} />}
             {columns.map((c) => <col key={c.key} style={{ width: c.width }} className={c.hideOnMobile ? "hide-sm" : undefined} />)}
@@ -105,7 +109,7 @@ export function DataTable<T extends { id: string }>({
                     </td>
                   )}
                   {columns.map((c) => (
-                    <td key={c.key} className={cx(c.num && "num", c.hideOnMobile && "hide-sm")}>{c.render(r)}</td>
+                    <td key={c.key} data-label={c.header || undefined} className={cx(c.num && "num", c.hideOnMobile && "hide-sm", c.key === titleKey && "is-title", !c.header && "is-actions")}>{c.render(r)}</td>
                   ))}
                 </tr>
               ))}

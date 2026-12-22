@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { db } from "@/lib/data";
 import type { Session, Talk } from "@/lib/data/types";
 import { useCollection } from "@/lib/use-collection";
@@ -31,6 +31,8 @@ export default function SchedulePage() {
   const [day, setDay] = useState(days[0]);
   const [view, setView] = useState<"grade" | "lista">("grade");
   const [stageF, setStageF] = useState("");
+  // no celular a lista é mais legível que a grade (e arrastar não funciona bem no toque)
+  useEffect(() => { if (window.matchMedia("(max-width: 767px)").matches) setView("lista"); }, []);
   const [published, setPublished] = useState(true);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<{ stage: string; min: number } | null>(null);
@@ -168,7 +170,7 @@ export default function SchedulePage() {
             { key: "s", header: "Status", width: 140, render: (s) => conflictIds.has(s.id) ? <StatusTag status="cancelada" label="Conflito" /> : <StatusTag status={s.status} /> },
           ]} />
       )}
-      <p className="ds-text-backoffice-body-sm muted row-g"><Icon name="info" size={16} />Dica: dê dois cliques num espaço vazio da grade para criar uma sessão naquele horário.</p>
+      <p className="ds-text-backoffice-body-sm muted row-g hide-sm"><Icon name="info" size={16} />Dica: dê dois cliques num espaço vazio da grade para criar uma sessão naquele horário.</p>
 
       <Drawer open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Editar sessão" : "Nova sessão"} subtitle={edit?.talkId ? names(edit.talkId) : undefined}
         footer={<>{edit?.id && <Button variant="tertiary" icon="trash" className="grow" onClick={() => setDel(ss.items.find((s) => s.id === edit.id) ?? null)}>Excluir</Button>}<Button variant="tertiary" onClick={() => setEdit(null)}>Cancelar</Button><Button variant="primary" onClick={save}>Salvar</Button></>}>

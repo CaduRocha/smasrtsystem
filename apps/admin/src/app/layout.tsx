@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: { default: "Backoffice · SmartSummit 2027", template: "%s · Backoffice · SmartSummit 2027" },
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 /** Backoffice (admin.smartsummit.com.br): app separado do site público. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {

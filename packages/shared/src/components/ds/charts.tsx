@@ -135,6 +135,8 @@ export function BarChart({ labels, series, height = 260, format, label }: {
   const gap = 2;
   const bw = Math.min(24, (band * 0.6 - gap * (series.length - 1)) / series.length);
   const y = (v: number) => pad.t + ih - (v / max) * ih;
+  // em telas estreitas, pula rótulos para não encavalar (o mais recente sempre aparece)
+  const step = Math.max(1, Math.ceil((Math.max(0, ...labels.map((l) => l.length)) * 7 + 8) / band));
   return (
     <div className="chart" ref={ref}>
       {W > 0 && (
@@ -163,7 +165,7 @@ export function BarChart({ labels, series, height = 260, format, label }: {
                   const r = Math.min(4, bw / 2, h);
                   return <path key={s.name} d={`M${bx} ${pad.t + ih} V${by + r} Q${bx} ${by} ${bx + r} ${by} H${bx + bw - r} Q${bx + bw} ${by} ${bx + bw} ${by + r} V${pad.t + ih} Z`} style={{ fill: s.color ?? SERIES(si) }} />;
                 })}
-                <text x={cx0} y={H - 8} textAnchor="middle">{l}</text>
+                {(labels.length - 1 - i) % step === 0 && <text x={cx0} y={H - 8} textAnchor="middle">{l}</text>}
               </g>
             );
           })}

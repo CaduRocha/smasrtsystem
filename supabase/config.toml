@@ -18,3 +18,12 @@ enable_signup = false
 [auth.email]
 # login por e-mail e senha ligado; cadastro aberto continua desligado pelo enable_signup acima
 enabled = true
+
+# Modelos de e-mail (no projeto da nuvem, cole o HTML em Authentication > Emails > Templates)
+[auth.email.template.invite]
+subject = "Seu acesso ao backoffice do SmartSummit 2027"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.recovery]
+subject = "Redefinição de senha · SmartSummit 2027"
+content_path = "./supabase/templates/recovery.html"

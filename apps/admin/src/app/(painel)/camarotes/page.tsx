@@ -35,7 +35,7 @@ export default function BoothsPage() {
     <>
       <PageHeader crumbs={[{ label: "Comercial" }, { label: "Camarotes" }]} title="Camarotes" description="Disponibilidade, reservas e vendas dos camarotes da edição."
         actions={<><Segmented label="Visualização" fit value={view} onChange={setView} items={[{ value: "mapa", label: "Mapa", icon: "squares-four" }, { value: "lista", label: "Lista", icon: "list" }]} />
-          <Button icon="download-simple" onClick={() => { downloadCsv("camarotes-2027.csv", ["Camarote", "Setor", "Lugares", "Valor", "Situação", "Empresa", "Contato", "Data", "Pagamento"], b.items.map((x) => [x.code, x.sector, x.capacity, x.price, statusLabel(x.status), x.company, x.contact, x.saleDate ? dateBR(x.saleDate) : "", x.payment])); toast("Camarotes exportados."); }}>Exportar</Button></>} />
+          <Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("camarotes-2027.csv", ["Camarote", "Setor", "Lugares", "Valor", "Situação", "Empresa", "Contato", "Data", "Pagamento"], b.items.map((x) => [x.code, x.sector, x.capacity, x.price, statusLabel(x.status), x.company, x.contact, x.saleDate ? dateBR(x.saleDate) : "", x.payment])); toast("Camarotes exportados."); }}>Exportar</Button></>} />
       <KpiPanel loading={b.loading} items={[
         { label: "Vendidos", value: `${sold.length} de ${b.items.length}`, hint: brlShort(sold.reduce((a, x) => a + x.price, 0)) },
         { label: "Reservados", value: num(b.items.filter((x) => x.status === "reservado").length), hint: brlShort(b.items.filter((x) => x.status === "reservado").reduce((a, x) => a + x.price, 0)) + " a confirmar" },

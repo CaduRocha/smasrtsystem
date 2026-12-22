@@ -23,6 +23,11 @@ export async function POST(req: NextRequest) {
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const redirectTo = `${process.env.NEXT_PUBLIC_ADMIN_URL ?? req.nextUrl.origin}/login`;
   const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) {
+    const msg = /already been registered|already exists/i.test(error.message) ? "Essa pessoa já aceitou o convite. Peça para usar “Esqueci minha senha” na tela de login."
+      : error.status === 429 ? "Limite de envio de e-mails atingido. Tente de novo mais tarde."
+      : `O convite não saiu: ${error.message}`;
+    return NextResponse.json({ error: msg }, { status: 400 });
+  }
   return NextResponse.json({ ok: true });
 }

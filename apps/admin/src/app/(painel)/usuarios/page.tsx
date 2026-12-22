@@ -15,7 +15,7 @@ import { num } from "@/lib/format";
 export default function UsersPage() {
   const toast = useToast();
   const router = useRouter();
-  const { user: me } = useAdmin();
+  const { user: me, can } = useAdmin();
   const users = useCollection(db.users);
   const roles = useCollection(db.roles);
   const events = useCollection(db.events);
@@ -25,6 +25,27 @@ export default function UsersPage() {
   const [edit, setEdit] = useState<(Omit<AppUser, "id"> & { id?: string }) | null>(null);
   const [err, setErr] = useState<Record<string, string>>({});
   const [off, setOff] = useState<AppUser | null>(null);
+  const [del, setDel] = useState<AppUser | null>(null);
+  const canDelete = (u: AppUser) => u.id !== me?.id && can("usuarios", "excluir");
+  const [sending, setSending] = useState<string | null>(null);
+  /** Quem nunca entrou ainda pode receber o convite de novo (o servidor recusa se já foi aceito). */
+  const canInvite = (u: AppUser) => can("usuarios", "criar") && u.status !== "inativo" && (u.status === "convidado" || u.lastAccess === "Nunca acessou");
+  /** Manda o e-mail de convite. Retorna a mensagem de erro, ou null se saiu. */
+  const sendInvite = async (email: string, name: string): Promise<string | null> => {
+    if (IS_MOCK) return null;
+    try {
+      const res = await fetch("/api/invite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name }) });
+      if (res.ok) return null;
+      return ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? `O convite não saiu (erro ${res.status}).`;
+    } catch { return "O convite não saiu. Confira a sua conexão."; }
+  };
+  const resend = async (u: AppUser) => {
+    if (sending) return;
+    setSending(u.id);
+    const error = await sendInvite(u.email, u.name);
+    setSending(null);
+    toast(error ?? `Convite reenviado para ${u.email}.`, { icon: error ? "warning" : "paper-plane-tilt" });
+  };
   const roleName = (id: string) => roles.items.find((r) => r.id === id)?.name ?? "—";
   const evName = (id: string) => events.items.find((e) => e.id === id)?.name ?? "—";
   const rows = useMemo(() => users.items.filter((u) => matchText(q, u.name, u.email) && (!role || u.roleId === role) && (onlyMine === "todas" || u.eventId === EVENT_ID)), [users.items, q, role, onlyMine]);
@@ -42,10 +63,26 @@ export default function UsersPage() {
       const { id: _i, ...r } = edit;
       await users.create(r);
       // Supabase: o backoffice manda o convite (e-mail com link para criar a senha) pela rota /api/invite
-      const ok = IS_MOCK || (await fetch("/api/invite", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: r.email, name: r.name }) })).ok;
-      toast(ok ? `Convite enviado para ${edit.email}.` : `Usuário cadastrado, mas o convite não saiu. Confira a configuração de e-mail do Supabase.`, { icon: ok ? "paper-plane-tilt" : "warning" });
+      const error = await sendInvite(r.email, r.name);
+      toast(error ? `Usuário cadastrado, mas: ${error}` : `Convite enviado para ${edit.email}.`, { icon: error ? "warning" : "paper-plane-tilt" });
     }
     setEdit(null);
+  };
+
+  /** Exclui o perfil e, no Supabase, também o login (rota /api/users, só no servidor). */
+  const removeUser = async (u: AppUser) => {
+    try {
+      if (IS_MOCK) await users.remove(u.id);
+      else {
+        const res = await fetch(`/api/users/${u.id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? `Erro ${res.status}`);
+        await users.reload();
+      }
+      setEdit(null);
+      toast(`${u.name} excluído.`, { icon: "check-circle" });
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Não deu para excluir o usuário.", { icon: "warning-circle" });
+    }
   };
 
   return (
@@ -72,12 +109,13 @@ export default function UsersPage() {
           { key: "s", header: "Status", width: 120, sortValue: (u) => u.status, render: (u) => <StatusTag status={u.status} label={u.status === "convidado" ? "Convidado" : undefined} /> },
           { key: "a", header: "", width: 64, render: (u) => <span className="act-cell" onClick={(e) => e.stopPropagation()}><RowMenu label={`Ações de ${u.name}`} items={[
             { label: "Editar", icon: "pencil-simple", onClick: () => setEdit({ ...u }) },
-            { label: "Reenviar convite", icon: "paper-plane-tilt", disabled: u.status !== "convidado", onClick: () => toast(`Convite reenviado para ${u.email}.`) },
+            { label: "Reenviar convite", icon: "paper-plane-tilt", disabled: !canInvite(u) || sending === u.id, onClick: () => resend(u) },
             { label: u.status === "inativo" ? "Reativar" : "Desativar acesso", icon: u.status === "inativo" ? "check-circle" : "lock-simple", danger: u.status !== "inativo", disabled: u.id === me?.id, onClick: () => (u.status === "inativo" ? (users.update(u.id, { status: "ativo" }), toast("Acesso reativado.")) : setOff(u)) },
+            { label: "Excluir usuário", icon: "trash", danger: true, disabled: !canDelete(u), onClick: () => setDel(u) },
           ]} /></span> },
         ]} />
       <Drawer open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? edit.name : "Convidar usuário"} subtitle={edit?.id ? edit.email : "A pessoa recebe um e-mail para criar a própria senha."}
-        footer={<><Button variant="tertiary" onClick={() => setEdit(null)}>Cancelar</Button><Button variant="primary" icon={edit?.id ? undefined : "paper-plane-tilt"} onClick={save}>{edit?.id ? "Salvar" : "Enviar convite"}</Button></>}>
+        footer={<>{edit?.id && canDelete(edit as AppUser) && <Button variant="tertiary" icon="trash" className="grow" onClick={() => setDel(edit as AppUser)}>Excluir</Button>}<Button variant="tertiary" onClick={() => setEdit(null)}>Cancelar</Button><Button variant="primary" icon={edit?.id ? undefined : "paper-plane-tilt"} onClick={save}>{edit?.id ? "Salvar" : "Enviar convite"}</Button></>}>
         {edit && <>
           <TextField label="Nome" value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} error={err.name} />
           <TextField label="E-mail" value={edit.email} onChange={(v) => setEdit({ ...edit, email: v })} error={err.email} readOnly={!!edit.id} help={edit.id ? "O e-mail é o login e não muda." : undefined} />
@@ -89,6 +127,8 @@ export default function UsersPage() {
       </Drawer>
       <ConfirmDialog open={!!off} onClose={() => setOff(null)} title="Desativar acesso?" confirmLabel="Desativar" text={<>{off?.name} perde o acesso ao backoffice na hora. O histórico de ações dele continua nos logs.</>}
         onConfirm={() => { if (off) { users.update(off.id, { status: "inativo" }); toast(`Acesso de ${off.name} desativado.`); } }} />
+      <ConfirmDialog open={!!del} onClose={() => setDel(null)} title="Excluir usuário?" text={<><b>{del?.name}</b> ({del?.email}) perde o acesso e o login é apagado. Essa ação não pode ser desfeita. Para só bloquear o acesso, use “Desativar acesso”.</>}
+        onConfirm={() => { if (del) removeUser(del); }} />
     </>
   );
 }
