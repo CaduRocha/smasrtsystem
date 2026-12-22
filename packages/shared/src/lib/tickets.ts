@@ -2,7 +2,7 @@
  * Contas de ingressos. "Vendido" é o ingresso pago (valor acima de zero); "cortesia" é o de valor zero.
  * Um pedido pode misturar os dois, por isso a conta é feita por item (produto e preço).
  */
-import type { TicketItem, TicketSale } from "./data/types";
+import type { TicketCategory, TicketItem, TicketSale } from "./data/types";
 
 type Sale = Pick<TicketSale, "amount" | "quantity" | "items">;
 
@@ -25,3 +25,15 @@ export function ticketLines(s: Sale, fallback: string): (TicketItem & { free: nu
 
 export const freeQty = (s: Sale) => ticketLines(s, "").reduce((a, l) => a + l.free, 0);
 export const paidQty = (s: Sale) => s.quantity - freeQty(s);
+
+/** Nome comparável: sem acento, caixa ou espaços extras. */
+export const normName = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/**
+ * Itens do pedido pelo nome do produto, que é a categoria do ingresso. O cadastro de categorias só
+ * complementa: guarda a lotação e dá nome a pedidos antigos, sem os itens da Sympla.
+ */
+export function productLines(s: Sale & Pick<TicketSale, "categoryId">, categories: Pick<TicketCategory, "id" | "name">[]) {
+  return ticketLines(s, categories.find((c) => c.id === s.categoryId)?.name ?? "—")
+    .map((l) => ({ ...l, name: categories.find((c) => normName(c.name) === normName(l.name))?.name ?? l.name }));
+}

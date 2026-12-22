@@ -1,5 +1,5 @@
 "use client";
-import { freeQty, paidQty } from "@/lib/tickets";
+import { freeQty, paidQty, productLines } from "@/lib/tickets";
 import Link from "next/link";
 import { useMemo } from "react";
 import { db } from "@/lib/data";
@@ -48,7 +48,8 @@ export default function DashboardPage() {
     return {
       tickets, courtesies, ticketRev, boothSold,
       weeks, cum,
-      byCat: tcat.items.map((c, i) => ({ label: c.name, value: ok.filter((s) => s.categoryId === c.id).reduce((a, s) => a + s.quantity, 0), color: seriesColor(i) })),
+      byCat: [...ok.flatMap((s) => productLines(s, tcat.items)).reduce((m, l) => m.set(l.name, (m.get(l.name) ?? 0) + l.quantity), new Map<string, number>())]
+        .sort((a, b) => b[1] - a[1]).map(([label, value], i) => ({ label, value, color: seriesColor(i) })),
       bySpeaker: SP_FLOW.map(([k, label], i) => ({ label, value: sp.items.filter((s) => s.status === k).length, color: seriesColor(i) })),
       byBooth: (["vendido", "reservado", "disponivel"] as const).map((st, i) => ({ label: st === "disponivel" ? "Disponíveis" : st === "vendido" ? "Vendidos" : "Reservados", value: booths.items.filter((b) => b.status === st).length, sub: brlShort(booths.items.filter((b) => b.status === st).reduce((a, b) => a + b.price, 0)), color: seriesColor(i) })),
       byCota: sc.items.map((c) => ({ label: c.name, value: so.items.filter((s) => s.categoryId === c.id).length, sub: `${c.slots} cotas` })),
@@ -91,7 +92,7 @@ export default function DashboardPage() {
         <Panel title="Evolução de vendas" description="Ingressos aprovados, acumulado por semana">
           <LineChart label="Ingressos acumulados por semana" labels={m.weeks} area series={[{ name: "Ingressos acumulados", values: m.cum }]} format={(v) => num(Math.round(v))} />
         </Panel>
-        <Panel title="Vendas por categoria" description="Ingressos aprovados">
+        <Panel title="Vendas por produto" description="Ingressos aprovados">
           <HBars items={m.byCat} format={num} />
         </Panel>
       </div>

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { db } from "@/lib/data";
 import type { TicketCategory, TicketItem, TicketSale } from "@/lib/data/types";
-import { freeQty, paidQty, ticketLines } from "@/lib/tickets";
+import { freeQty, normName as norm, paidQty, productLines } from "@/lib/tickets";
 import { useCollection } from "@/lib/use-collection";
 import { EVENT_ID, useAdmin } from "@/components/admin/AdminContext";
 import { DataTable, SearchInput, matchText } from "@/components/ds/DataTable";
@@ -17,8 +17,6 @@ import { Icon } from "@/components/ds/Icon";
 import { brl, brlShort, dateBR, dateShort, num, pct, TODAY } from "@/lib/format";
 import { downloadCsv } from "@/lib/csv";
 
-/** Nome de ingresso comparável: sem acento, caixa ou espaços extras. */
-const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 /** Número do evento no link da Sympla (…/smart-summit-2027/3645571). */
 const symplaRef = (url?: string) => url?.trim().match(/(?:^|\/)(\d{5,})(?:[/?#]|$)/)?.[1] ?? "";
 type Source = NonNullable<TicketSale["source"]>;
@@ -26,7 +24,9 @@ const SOURCE_LABEL: Record<Source, string> = { evento: "Evento", festa: "Festa d
 const sourceOf = (s: TicketSale): Source => s.source ?? "evento";
 
 type SymplaSale = { orderCode: string; buyerName: string; email: string; ticketName: string; quantity: number; amount: number; date: string; status: TicketSale["status"]; coupon?: string; items: TicketItem[] };
-type SyncState = { at?: string; busy: boolean; error?: string; unmatched: string[] };
+type SyncState = { at?: string; busy: boolean; error?: string };
+/** Uma categoria por produto vendido; `record` é o cadastro que guarda a lotação, quando existe. */
+type Product = { id: string; price: number; paid: number; free: number; revenue: number; capacity: number; record?: TicketCategory };
 
 export default function SalesPage() {
   const toast = useToast();
@@ -42,9 +42,9 @@ export default function SalesPage() {
   const [view, setView] = useState<"geral" | Source>("geral");
   const [period, setPeriod] = useState("");
   const [imp, setImp] = useState(false);
-  const [catEdit, setCatEdit] = useState<TicketCategory | null>(null);
+  const [catEdit, setCatEdit] = useState<Product | null>(null);
 
-  const [sync, setSync] = useState<SyncState>({ busy: false, unmatched: [] });
+  const [sync, setSync] = useState<SyncState>({ busy: false });
   const autoRan = useRef(false);
 
   /** Busca os pedidos dos dois eventos na Sympla e grava só o que é novo ou mudou (nº do pedido é a chave). */
@@ -53,7 +53,7 @@ export default function SalesPage() {
     if (!refs.length) { if (!silent) toast("Cadastre o link da Sympla da edição em Eventos para sincronizar."); return; }
     setSync((s) => ({ ...s, busy: true, error: undefined }));
     const current = new Map(sales.items.map((s) => [s.orderCode.toLowerCase(), s]));
-    const unmatched: string[] = [], errors: string[] = [];
+    const errors: string[] = [];
     let total = 0, created = 0, updated = 0;
     for (const [source, ref] of refs) { // um evento com erro não impede o outro
       try {
@@ -62,17 +62,14 @@ export default function SalesPage() {
         if (!res.ok) throw new Error(body.error || `Erro ${res.status}`);
         const list = body.sales as SymplaSale[];
         total += list.length;
-        // as categorias e a lotação são do evento principal; na festa vale o nome do produto
-        const catOf = (name: string) => (source === "evento" ? cats.items.find((c) => norm(c.name) === norm(name))?.id ?? null : null);
+        const catOf = (name: string) => cats.items.find((c) => norm(c.name) === norm(name))?.id ?? null;
         const changed = list.map((o) => ({ ...o, categoryId: catOf(o.ticketName), date: o.date || TODAY })).filter((o) => {
           const c = current.get(o.orderCode.toLowerCase());
           return !c || sourceOf(c) !== source || c.buyerName !== o.buyerName || c.email !== o.email || c.categoryId !== o.categoryId || c.quantity !== o.quantity || c.amount !== o.amount || c.date !== o.date || c.status !== o.status || (c.coupon ?? "") !== (o.coupon ?? "") || JSON.stringify(c.items ?? []) !== JSON.stringify(o.items);
         });
-        const missing = source === "evento" ? [...new Set(list.filter((o) => o.ticketName && !catOf(o.ticketName)).map((o) => o.ticketName))] : [];
-        unmatched.push(...missing);
         if (changed.length) {
           const novos = changed.filter((o) => !current.has(o.orderCode.toLowerCase())).length;
-          const log = await imps.create({ eventId: EVENT_ID, fileName: `Sincronização API Sympla · ${SOURCE_LABEL[source]}`, importedAt: `${dateBR(TODAY)} ${new Date().toTimeString().slice(0, 5)}`, user: user?.name ?? "Equipe", rows: list.length, created: novos, updated: changed.length - novos, duplicates: 0, errors: missing.length });
+          const log = await imps.create({ eventId: EVENT_ID, fileName: `Sincronização API Sympla · ${SOURCE_LABEL[source]}`, importedAt: `${dateBR(TODAY)} ${new Date().toTimeString().slice(0, 5)}`, user: user?.name ?? "Equipe", rows: list.length, created: novos, updated: changed.length - novos, duplicates: 0, errors: 0 });
           await db.ticketSales.upsertMany(changed.map((o) => ({ eventId: EVENT_ID, source, orderCode: o.orderCode, buyerName: o.buyerName, email: o.email, categoryId: o.categoryId, quantity: o.quantity, amount: o.amount, date: o.date, status: o.status, coupon: o.coupon, items: o.items, importId: log.id })), "orderCode");
           created += novos;
           updated += changed.length - novos;
@@ -86,7 +83,7 @@ export default function SalesPage() {
       toast(`Sympla: ${num(created)} pedidos novos e ${num(updated)} atualizados.`);
     } else if (!silent && !errors.length) toast(total ? "Tudo certo: os pedidos já estão em dia com a Sympla." : "Nenhum pedido na Sympla ainda.");
     if (errors.length && !silent) toast(`Não foi possível sincronizar: ${errors.join(" · ")}`);
-    setSync({ busy: false, at: errors.length === refs.length ? undefined : new Date().toTimeString().slice(0, 5), unmatched, error: errors.join(" · ") || undefined });
+    setSync({ busy: false, at: errors.length === refs.length ? undefined : new Date().toTimeString().slice(0, 5), error: errors.join(" · ") || undefined });
   }, [event?.symplaUrl, event?.partySymplaUrl, cats.items, sales.items, imps, user?.name, toast]);
 
   // sincroniza sozinho ao abrir a tela, depois que os dados locais carregaram
@@ -96,10 +93,7 @@ export default function SalesPage() {
     void syncSympla(true);
   }, [sales.loading, cats.loading, event, syncSympla]);
 
-  /** Categoria do cadastro com o mesmo nome do produto; sem ela, o nome do produto como veio da Sympla. */
-  const catByName = (name: string) => cats.items.find((c) => norm(c.name) === norm(name));
-  const linesOf = (s: TicketSale) => ticketLines(s, cats.items.find((c) => c.id === s.categoryId)?.name ?? "—")
-    .map((l) => ({ ...l, name: catByName(l.name)?.name ?? l.name }));
+  const linesOf = (s: TicketSale) => productLines(s, cats.items);
   const productName = (s: TicketSale) => linesOf(s).map((l) => l.name).filter((n, i, a) => a.indexOf(n) === i).join(", ");
   /** Pedidos do recorte escolhido (geral, evento ou festa): tudo abaixo parte daqui. */
   const scoped = view === "geral" ? sales.items : sales.items.filter((s) => sourceOf(s) === view);
@@ -118,7 +112,23 @@ export default function SalesPage() {
     return { id: code, orders: list.length, tickets: sum(list, (s) => s.quantity), paid: sum(list, paidQty), free: sum(list, freeQty), revenue: sum(list, (s) => s.amount) };
   }).sort((a, b) => b.tickets - a.tickets);
   const couponTickets = sum(coupons, (c) => c.tickets);
-  const eventLines = ok.filter((s) => sourceOf(s) === "evento").flatMap(linesOf);
+  /** Métricas por produto (a categoria do ingresso), no recorte escolhido. */
+  const productRows: Product[] = [...new Set(okLines.map((l) => l.name))].map((name) => {
+    const lines = okLines.filter((l) => l.name === name);
+    const record = cats.items.find((c) => c.name === name);
+    return {
+      id: name, record, capacity: record?.capacity ?? 0,
+      price: Math.max(0, ...lines.filter((l) => !l.free).map((l) => l.price)),
+      paid: sum(lines, (l) => l.quantity - l.free), free: sum(lines, (l) => l.free), revenue: sum(lines, (l) => l.revenue),
+    };
+  }).sort((a, b) => b.paid + b.free - (a.paid + a.free));
+  /** Só a lotação é digitada; nome e preço vêm da Sympla. */
+  const saveCapacity = async (p: Product) => {
+    if (p.record) await cats.update(p.record.id, { capacity: p.capacity });
+    else await cats.create({ eventId: EVENT_ID, name: p.id, kind: /vip/i.test(p.id) ? "VIP" : "Feira", days: /2\s*dias/i.test(p.id) ? 2 : 1, price: p.price, capacity: p.capacity, perks: [] });
+    toast("Lotação salva.");
+    setCatEdit(null);
+  };
   const ticketGoal = event?.ticketGoal || 1, partyGoal = event?.partyRevenueGoal || 0;
   const bySource = (["evento", "festa"] as const).map((source) => {
     const list = sales.items.filter((s) => s.status === "aprovado" && sourceOf(s) === source);
@@ -133,7 +143,7 @@ export default function SalesPage() {
 
   const importCfg: ImportConfig = {
     entity: "pedidos da Sympla", dupKey: "orderCode", sampleFile: "sympla-pedidos-2026-12-02.xlsx",
-    fields: [{ key: "orderCode", label: "Nº do pedido", required: true }, { key: "buyerName", label: "Comprador", required: true }, { key: "email", label: "E-mail" }, { key: "category", label: "Tipo de ingresso", required: true }, { key: "quantity", label: "Quantidade", required: true }, { key: "amount", label: "Valor", required: true }, { key: "status", label: "Situação", required: true }, { key: "date", label: "Data" }],
+    fields: [{ key: "orderCode", label: "Nº do pedido", required: true }, { key: "buyerName", label: "Comprador", required: true }, { key: "email", label: "E-mail" }, { key: "category", label: "Nome do produto", required: true }, { key: "quantity", label: "Quantidade", required: true }, { key: "amount", label: "Valor", required: true }, { key: "status", label: "Situação", required: true }, { key: "date", label: "Data" }],
     sourceColumns: ["Pedido", "Comprador", "E-mail do comprador", "Ingresso", "Qtd", "Valor (R$)", "Situação", "Data da compra"],
     autoMap: { Pedido: "orderCode", Comprador: "buyerName", "E-mail do comprador": "email", Ingresso: "category", Qtd: "quantity", "Valor (R$)": "amount", "Situação": "status", "Data da compra": "date" },
     sampleRows: [
@@ -145,14 +155,15 @@ export default function SalesPage() {
       { Pedido: "SYM-48299112", Comprador: "Lia Monteiro", "E-mail do comprador": "lia.m@exemplo.com", Ingresso: "VIP · 1 dia", Qtd: "1", "Valor (R$)": "990,00", "Situação": "Pendente", "Data da compra": "2026-12-02" },
     ],
     classify: (r) => {
-      if (!cats.items.some((c) => c.name === r.category)) return { status: "erro", message: `Pedido ${r.orderCode}: tipo de ingresso “${r.category}” não existe nas categorias da edição.` };
+      if (!r.category?.trim()) return { status: "erro", message: `Pedido ${r.orderCode}: falta o nome do produto.` };
       return sales.items.some((s) => s.orderCode === r.orderCode) ? { status: "atualizar", message: "Pedido já importado: a situação será atualizada." } : { status: "novo" };
     },
     onConfirm: async (rows, _mode, meta) => {
       // registra a importação primeiro (as vendas apontam para ela)
       const imp = await imps.create({ eventId: EVENT_ID, fileName: meta.fileName, importedAt: `${dateBR(TODAY)} ${new Date().toTimeString().slice(0, 5)}`, user: user?.name ?? "Equipe", rows: meta.total, created: 0, updated: 0, duplicates: meta.duplicates, errors: meta.errors });
       const mapped = rows.map((r) => ({
-        eventId: EVENT_ID, orderCode: r.orderCode, buyerName: r.buyerName, email: r.email, categoryId: cats.items.find((c) => c.name === r.category)!.id,
+        eventId: EVENT_ID, orderCode: r.orderCode, buyerName: r.buyerName, email: r.email, categoryId: cats.items.find((c) => norm(c.name) === norm(r.category))?.id ?? null,
+        items: [{ name: r.category.trim(), price: toNumber(r.amount) / (Number(r.quantity) || 1), quantity: Number(r.quantity) || 1 }],
         quantity: Number(r.quantity) || 1, amount: toNumber(r.amount), date: toIsoDate(r.date ?? "") || TODAY,
         status: (r.status.toLowerCase().startsWith("aprov") ? "aprovado" : r.status.toLowerCase().startsWith("cancel") ? "cancelado" : "pendente") as TicketSale["status"], importId: imp.id,
       }));
@@ -173,10 +184,9 @@ export default function SalesPage() {
           <Button variant="primary" icon="arrows-clockwise" loading={sync.busy} onClick={() => void syncSympla()}>Sincronizar com a Sympla</Button>
         </>} />
       {sync.error && <Alert tone="critical" title="Não foi possível sincronizar com a Sympla">{sync.error}</Alert>}
-      {sync.unmatched.length > 0 && <Alert tone="warning" title="Produtos da Sympla sem categoria no sistema">As vendas aparecem com o nome do produto. Para acompanhar a lotação, crie ou renomeie em “Categorias e preços” com o mesmo nome e sincronize de novo: {sync.unmatched.join(", ")}.</Alert>}
       <div className="row-g" role="group" aria-label="Evento ou festa" style={{ flexWrap: "wrap" }}>
         {(["geral", "evento", "festa"] as const).map((v) => (
-          <Button key={v} size="sm" variant={view === v ? "primary" : "secondary"} aria-pressed={view === v} onClick={() => { setView(v); setCat(""); if (v === "festa" && tab === "categorias") setTab("pedidos"); }}>{v === "geral" ? "Visão geral" : SOURCE_LABEL[v]}</Button>
+          <Button key={v} size="sm" variant={view === v ? "primary" : "secondary"} aria-pressed={view === v} onClick={() => { setView(v); setCat(""); }}>{v === "geral" ? "Visão geral" : SOURCE_LABEL[v]}</Button>
         ))}
       </div>
       <KpiPanel loading={sales.loading} items={[
@@ -201,7 +211,7 @@ export default function SalesPage() {
           ))}
         </div>
       )}
-      <Tabs label="Visões" value={tab} onChange={setTab} items={[{ value: "pedidos" as const, label: "Pedidos", count: scoped.length }, ...(view === "festa" ? [] : [{ value: "categorias" as const, label: "Categorias e preços", count: cats.items.length }]), { value: "cupons", label: "Cupons usados", count: coupons.length }, { value: "importacoes", label: "Histórico de importações", count: imps.items.length }]} />
+      <Tabs label="Visões" value={tab} onChange={setTab} items={[{ value: "pedidos" as const, label: "Pedidos", count: scoped.length }, { value: "categorias" as const, label: "Produtos", count: productRows.length }, { value: "cupons", label: "Cupons usados", count: coupons.length }, { value: "importacoes", label: "Histórico de importações", count: imps.items.length }]} />
 
       {tab === "pedidos" && <>
         <div className="grid-2-1">
@@ -234,15 +244,19 @@ export default function SalesPage() {
       </>}
 
       {tab === "categorias" && (
-        <DataTable label="Categorias de ingresso" rows={cats.items} loading={cats.loading} onRowClick={setCatEdit} columns={[
-          { key: "n", header: "Categoria", width: "26%", render: (c) => <span className="row-g">{c.name}{c.kind === "VIP" && <Tag tone="primary" icon="crown">VIP</Tag>}</span> },
-          { key: "p", header: "Preço", num: true, width: 120, render: (c) => brl(c.price) },
-          { key: "v", header: "Pagos", num: true, width: 96, render: (c) => num(sum(eventLines.filter((l) => l.name === c.name), (l) => l.quantity - l.free)) },
-          { key: "f", header: "Cortesias", num: true, width: 104, render: (c) => num(sum(eventLines.filter((l) => l.name === c.name), (l) => l.free)) },
-          { key: "o", header: "Lotação", width: "22%", render: (c) => { const v = sum(eventLines.filter((l) => l.name === c.name), (l) => l.quantity); return <span className="cellbar"><Progress value={(v / c.capacity) * 100} label={`Lotação ${c.name}`} /><span className="ds-text-backoffice-body-sm nowrap">{num(v)} / {num(c.capacity)}</span></span>; } },
-          { key: "r", header: "Receita", num: true, width: 140, render: (c) => brl(sum(eventLines.filter((l) => l.name === c.name), (l) => l.revenue)) },
-          { key: "a", header: "", width: 64, render: (c) => <span className="act-cell" onClick={(e) => e.stopPropagation()}><IconButton icon="pencil-simple" label={`Editar ${c.name}`} onClick={() => setCatEdit(c)} /></span> },
-        ]} />
+        <DataTable label="Produtos vendidos" rows={productRows} loading={sales.loading} onRowClick={setCatEdit}
+          empty={{ title: "Nenhum produto vendido", text: "Os produtos aparecem aqui depois da sincronização com a Sympla." }}
+          columns={[
+            { key: "n", header: "Nome do produto", width: "30%", sortValue: (p) => p.id, render: (p) => <span style={{ whiteSpace: "normal" }}>{p.id}</span> },
+            { key: "p", header: "Preço", num: true, width: 112, sortValue: (p) => p.price, render: (p) => (p.price ? brl(p.price) : <span className="muted">—</span>) },
+            { key: "v", header: "Pagos", num: true, width: 90, sortValue: (p) => p.paid, render: (p) => num(p.paid) },
+            { key: "f", header: "Cortesias", num: true, width: 132, sortValue: (p) => p.free, render: (p) => num(p.free) },
+            { key: "o", header: "Lotação", width: "22%", render: (p) => (p.capacity
+              ? <span className="cellbar"><Progress value={((p.paid + p.free) / p.capacity) * 100} label={`Lotação ${p.id}`} /><span className="ds-text-backoffice-body-sm nowrap">{num(p.paid + p.free)} / {num(p.capacity)}</span></span>
+              : <span className="ds-text-backoffice-body-sm muted">Não definida</span>) },
+            { key: "r", header: "Receita", num: true, width: 132, sortValue: (p) => p.revenue, render: (p) => brl(p.revenue) },
+            { key: "a", header: "", width: 64, render: (p) => <span className="act-cell" onClick={(e) => e.stopPropagation()}><IconButton icon="pencil-simple" label={`Definir lotação de ${p.id}`} onClick={() => setCatEdit(p)} /></span> },
+          ]} />
       )}
 
       {tab === "cupons" && (
@@ -269,14 +283,11 @@ export default function SalesPage() {
       )}
 
       <ImportWizard open={imp} onClose={() => setImp(false)} config={importCfg} />
-      <Modal open={!!catEdit} onClose={() => setCatEdit(null)} title={`Editar ${catEdit?.name ?? ""}`}
-        footer={<><Button variant="tertiary" onClick={() => setCatEdit(null)}>Cancelar</Button><Button variant="primary" onClick={async () => { if (catEdit) { await cats.update(catEdit.id, catEdit); toast("Categoria salva. Atualize o preço também na Sympla."); setCatEdit(null); } }}>Salvar categoria</Button></>}>
+      <Modal open={!!catEdit} onClose={() => setCatEdit(null)} title="Lotação do produto"
+        footer={<><Button variant="tertiary" onClick={() => setCatEdit(null)}>Cancelar</Button><Button variant="primary" onClick={() => { if (catEdit) void saveCapacity(catEdit); }}>Salvar lotação</Button></>}>
         {catEdit && <>
-          <TextField label="Nome" value={catEdit.name} onChange={(v) => setCatEdit({ ...catEdit, name: v })} help="Precisa ser igual ao nome do ingresso na Sympla para a importação reconhecer." />
-          <div className="fgrid fgrid--2">
-            <TextField label="Preço" prefix="R$" value={catEdit.price.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} onChange={(v) => setCatEdit({ ...catEdit, price: Number(v.replace(/\./g, "").replace(",", ".")) || 0 })} inputMode="numeric" />
-            <TextField label="Lotação" value={catEdit.capacity} onChange={(v) => setCatEdit({ ...catEdit, capacity: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
-          </div>
+          <p>{catEdit.id}</p>
+          <TextField label="Lotação" value={catEdit.capacity} onChange={(v) => setCatEdit({ ...catEdit, capacity: Number(v.replace(/\D/g, "")) })} inputMode="numeric" help="Quantidade de ingressos disponíveis. Zero deixa sem lotação definida." />
         </>}
       </Modal>
     </>
