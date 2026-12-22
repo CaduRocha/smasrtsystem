@@ -54,7 +54,7 @@ export const TABLES = {
   users: { table: "profiles", cols: { lastAccess: "last_access_at" }, read: { lastAccess }, write: { lastAccess: drop }, order: { column: "created_at", ascending: true } },
   tracks: { table: "tracks" },
   stages: { table: "stages", order: { column: "created_at", ascending: true } },
-  speakers: { table: "speakers", publicView: "public_speakers", read: { submittedAt: localStamp } },
+  speakers: { table: "speakers", publicView: "public_speakers", read: { submittedAt: localStamp }, write: { emails: () => undefined } },
   sponsorCategories: { table: "sponsor_categories", cols: { order: "sort_order" }, read: { price: num }, order: { column: "sort_order", ascending: true } },
   sponsors: { table: "sponsors", publicView: "public_sponsors", read: { value: num } },
   talks: { table: "talks", skip: ["speakers"], write: { tags: (v) => (Array.isArray(v) ? v : []) } },

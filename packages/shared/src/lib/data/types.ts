@@ -56,6 +56,13 @@ export interface Coupon {
   status: "gerado" | "ativo"; // ativo = já criado na Sympla
   at?: string;
 }
+export interface SentEmail {
+  at: string; // ISO
+  by: string;
+  to: string;
+  codes?: string[]; // cupons incluídos
+}
+
 export interface Speaker {
   id: ID;
   eventId: ID;
@@ -79,6 +86,8 @@ export interface Speaker {
   assets: SpeakerAsset[];
   /** Cupons Sympla: cortesia (entrada gratuita do palestrante) e divulgação (desconto para os amigos). */
   coupons: { free?: Coupon; friends?: Coupon };
+  /** E-mails já enviados ao palestrante. Quem grava é o servidor (/api/speakers/[id]/email). */
+  emails?: { kit?: SentEmail; cupons?: SentEmail };
 }
 
 export interface Track {

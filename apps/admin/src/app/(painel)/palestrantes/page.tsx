@@ -1,7 +1,7 @@
 "use client";
 import { adminUrl } from "@/lib/urls";
 import { useMemo, useState } from "react";
-import { db } from "@/lib/data";
+import { db, IS_MOCK } from "@/lib/data";
 import type { AssetKind, Coupon, Speaker, SpeakerAsset, SpeakerCategory, SpeakerStatus } from "@/lib/data/types";
 import { useCollection } from "@/lib/use-collection";
 import { EVENT_ID, useAdmin } from "@/components/admin/AdminContext";
@@ -14,6 +14,8 @@ import { ImportWizard, type ImportConfig } from "@/components/admin/ImportWizard
 import { Kanban } from "@/components/admin/Kanban";
 import { ASSET_KINDS, AssetPreview, AssetSlot, assetOf, assetsPending, assetsReady, downloadAsset } from "@/components/admin/SpeakerAssets";
 import { CouponCard, copyText, couponError, publicUrl } from "@/components/admin/SpeakerCoupons";
+import { SpeakerEmails } from "@/components/admin/SpeakerEmails";
+import { pendingEmails } from "@/lib/speaker-email";
 import { Portrait } from "@/components/art";
 import { Icon } from "@/components/ds/Icon";
 import { maskCpf, num, waLink } from "@/lib/format";
@@ -36,6 +38,9 @@ const Thumb = ({ s, lg }: { s: Pick<Speaker, "photoSeed" | "photoUrl" | "name">;
   <span className={lg ? "thumb thumb--lg" : "thumb"}>{s.photoUrl ? <img src={s.photoUrl} alt="" /> : <Portrait seed={s.photoSeed} />}</span>
 );
 const CatTag = ({ c }: { c: SpeakerCategory }) => <Tag tone={CAT_TONE[c]} icon={c === "Top Speaker" ? "star" : c === "Mediador" ? "microphone-stage" : null}>{c}</Tag>;
+
+/** Aviso de e-mail ainda não enviado, na lista e no Kanban. */
+const PendingMail = ({ s }: { s: Speaker }) => <>{pendingEmails(s).map((k) => <Tag key={k} tone="caution" icon="envelope-simple">Enviar {k === "kit" ? "kit" : "cupons"}</Tag>)}</>;
 
 type Tab = "cadastros" | "kanban" | "artes";
 
@@ -86,7 +91,7 @@ export default function SpeakersPage() {
     const auto = st === "confirmado" ? autoGen(s) : null;
     update(id, { status: st, ...(auto ? { assets: auto } : {}) });
     syncView(id, { status: st, ...(auto ? { assets: auto } : {}) });
-    toast(`${s.name}: ${statusLabel(st)}.${auto ? " Artes geradas e publicadas no link público." : ""}`, { icon: st === "confirmado" ? "check-circle" : "arrows-clockwise", action: { label: "Desfazer", onClick: () => { update(id, { status: prev }); syncView(id, { status: prev }); } } });
+    toast(`${s.name}: ${statusLabel(st)}.${auto ? " Artes geradas e publicadas no link público." : ""}${st === "confirmado" && !s.emails?.kit ? " Falta enviar o kit: abra o cadastro." : ""}`, { icon: st === "confirmado" ? "check-circle" : "arrows-clockwise", action: { label: "Desfazer", onClick: () => { update(id, { status: prev }); syncView(id, { status: prev }); } } });
   };
   /** Gera as peças pendentes a partir da foto (modo automático), já aprovadas: vão direto para o link público. Retorna null se não havia nada a gerar. */
   const autoGen = (s: Pick<Speaker, "assets">, all = false) => {
@@ -189,7 +194,7 @@ export default function SpeakersPage() {
     { key: "src", header: "Origem", width: 120, sortValue: (s) => s.submittedAt ?? "", hideOnMobile: true, render: (s) => s.source === "site"
       ? <span className="row-g nowrap" style={{ gap: "var(--space-100)", flexWrap: "nowrap", color: "var(--color-info-text)" }} title={`Enviado pelo formulário público em ${s.submittedAt ?? ""}`}><Icon name="globe" size={16} />Form. · {s.submittedAt?.slice(8, 10)}/{s.submittedAt?.slice(5, 7)}</span>
       : <span className="ds-text-backoffice-body-sm muted nowrap">{s.source === "manual" ? "Manual" : "Importação"}</span> },
-    { key: "status", header: "Status", width: 168, sortValue: (s) => FLOW.indexOf(s.status), render: (s) => <StatusTag status={s.status} /> },
+    { key: "status", header: "Status", width: 168, sortValue: (s) => FLOW.indexOf(s.status), render: (s) => <span className="row-g" style={{ gap: "var(--space-100)" }}><StatusTag status={s.status} /><PendingMail s={s} /></span> },
     { key: "arts", header: "Artes", width: 64, num: true, sortValue: (s) => assetsReady(s), hideOnMobile: true, render: (s) => <span className={assetsReady(s) === 3 ? "" : "muted"}>{assetsReady(s)}/3</span> },
     { key: "pub", header: "Site", width: 104, sortValue: (s) => Number(s.published), render: (s) => <PublishedTag published={s.published} />, hideOnMobile: true },
     { key: "act", header: "", width: 120, render: (s) => (
@@ -307,6 +312,7 @@ export default function SpeakersPage() {
               </div>
               <div className="kcard__meta ds-text-backoffice-body-sm">
                 <CatTag c={s.category} />
+                <PendingMail s={s} />
                 {talksOf(s.id).length > 0 && <span className="row-g" style={{ gap: "var(--space-100)" }}><Icon name="presentation" />{talksOf(s.id).length} {talksOf(s.id).length === 1 ? "palestra" : "palestras"}</span>}
               </div>
               <div className="kcard__foot ds-text-backoffice-body-sm">
@@ -372,6 +378,8 @@ export default function SpeakersPage() {
               <Select label="Categoria" value={viewing.category} onChange={(v) => { update(viewing.id, { category: v }); syncView(viewing.id, { category: v }); }} options={CATEGORIES.map((c) => ({ value: c, label: c }))} />
             </div>
           )}
+          <SpeakerEmails speaker={viewing} canSend={canEdit} userName={user?.name ?? "Equipe"}
+            onSent={(emails) => { syncView(viewing.id, { emails }); if (IS_MOCK) update(viewing.id, { emails }); else reload(); }} />
           {cpfDupOf.has(viewing.id) && <Alert tone="warning" title="CPF duplicado">Este CPF também está no cadastro de {cpfDupOf.get(viewing.id)!.map((x) => `${x.name} (${x.email})`).join(", ")}. Confira se é a mesma pessoa.</Alert>}
           {viewing.source === "site" && <Alert tone="info" title="Cadastro enviado pelo formulário público">Recebido em {viewing.submittedAt?.split(" ").map((x, i) => i === 0 ? x.split("-").reverse().join("/") : x).join(" às ")}. Confira os dados antes de publicar.</Alert>}
           <p>{viewing.bio}</p>

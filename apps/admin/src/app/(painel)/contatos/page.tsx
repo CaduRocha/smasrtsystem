@@ -25,7 +25,7 @@ const replyHref = (c: Contact) =>
 export default function ContactsPage() {
   const toast = useToast();
   const ct = useCollection(db.contacts, { eventId: EVENT_ID });
-  const [filter, setFilter] = useState<Filter>("novo");
+  const [filter, setFilter] = useState<Filter>("todos");
   const [open, setOpen] = useState<Contact | null>(null);
   const [del, setDel] = useState<Contact | null>(null);
   const count = (s: ContactStatus) => ct.items.filter((c) => c.status === s).length;
@@ -51,7 +51,7 @@ export default function ContactsPage() {
           { value: "arquivado", label: "Arquivados" },
           { value: "todos", label: "Todos" },
         ]} />}
-        empty={{ title: "Nenhuma mensagem aqui", text: filter === "novo" ? "Tudo respondido. As novas mensagens do site aparecem nesta lista." : "Troque o filtro para ver outras mensagens." }}
+        empty={{ title: "Nenhuma mensagem aqui", text: filter === "todos" ? "As mensagens do formulário do site aparecem nesta lista." : filter === "novo" ? "Tudo respondido. Veja as outras mensagens em “Todos”." : "Troque o filtro para ver outras mensagens." }}
         columns={[
           { key: "d", header: "Recebido em", width: 172, sortValue: (c) => c.createdAt.split(" ")[0].split("/").reverse().join("") + c.createdAt.split(" ")[1], render: (c) => <span className="nowrap">{c.createdAt}</span> },
           { key: "n", header: "Nome", width: "22%", sortValue: (c) => c.name, render: (c) => <span className="person-cell__tx"><span>{c.name}</span><span className="ds-text-backoffice-body-sm muted ellipsis">{c.email}</span></span> },
