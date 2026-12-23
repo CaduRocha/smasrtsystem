@@ -36,12 +36,16 @@ export async function POST(req: NextRequest) {
     return fail("Supabase não configurado.", 501);
   }
 
-  const body = (await req.json().catch(() => ({}))) as { to?: unknown; syncedAt?: unknown; eventLabel?: unknown; note?: unknown; summary?: Partial<SalesSummary> };
+  const body = (await req.json().catch(() => ({}))) as { to?: unknown; syncedAt?: unknown; eventLabel?: unknown; note?: unknown; attachments?: unknown; summary?: Partial<SalesSummary> };
   const to = [...new Set((Array.isArray(body.to) ? body.to : []).map((x) => s(x, 200).trim().toLowerCase()).filter(Boolean))];
   if (!to.length) return fail("Informe o destinatário.", 400);
   if (to.length > 10) return fail("No máximo 10 destinatários por envio.", 400);
   const bad = to.find((x) => !EMAIL.test(x));
   if (bad) return fail(`E-mail inválido: ${bad}`, 400);
+  const files = (Array.isArray(body.attachments) ? body.attachments : []).slice(0, 10)
+    .map((a: { filename?: unknown; content?: unknown }) => ({ filename: s(a?.filename, 150).replace(/[\\/]/g, "_").trim(), content: s(a?.content, 5_000_000) }))
+    .filter((a) => a.filename && a.content);
+  if (files.reduce((t, a) => t + a.content.length, 0) > 4_200_000) return fail("Os anexos passam de 3 MB no total.", 413);
   if (!body.summary) return fail("Resumo ausente.", 400);
 
   const syncedAt = s(body.syncedAt, 40) || new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
@@ -50,7 +54,7 @@ export async function POST(req: NextRequest) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to, ...(replyTo ? { reply_to: replyTo } : {}), subject: SALES_EMAIL_SUBJECT(syncedAt), html, text }),
+    body: JSON.stringify({ from, to, ...(replyTo ? { reply_to: replyTo } : {}), subject: SALES_EMAIL_SUBJECT(syncedAt), html, text, ...(files.length ? { attachments: files } : {}) }),
   }).catch(() => null);
   if (!res?.ok) {
     const detail = res ? ((await res.json().catch(() => null)) as { message?: string } | null)?.message : "sem resposta do Resend";

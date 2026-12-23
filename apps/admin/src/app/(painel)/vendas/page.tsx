@@ -25,6 +25,8 @@ const SOURCE_LABEL: Record<Source, string> = { evento: "Evento", festa: "Festa d
 const sourceOf = (s: TicketSale): Source => s.source ?? "evento";
 
 type SymplaSale = { orderCode: string; buyerName: string; email: string; ticketName: string; quantity: number; amount: number; date: string; status: TicketSale["status"]; coupon?: string; items: TicketItem[] };
+const MAIL_MAX_BYTES = 3 * 1024 * 1024;
+const toBase64 = (f: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] ?? ""); r.onerror = () => no(new Error(`Não consegui ler ${f.name}.`)); r.readAsDataURL(f); });
 type SyncState = { at?: string; busy: boolean; error?: string };
 /** Uma categoria por produto vendido; `record` é o cadastro que guarda a lotação, quando existe. */
 type Product = { id: string; price: number; paid: number; free: number; revenue: number; capacity: number; record?: TicketCategory };
@@ -44,7 +46,7 @@ export default function SalesPage() {
   const [period, setPeriod] = useState("");
   const [imp, setImp] = useState(false);
   const [catEdit, setCatEdit] = useState<Product | null>(null);
-  const [mail, setMail] = useState<{ to: string; label: string; note: string; busy: boolean; error?: string } | null>(null);
+  const [mail, setMail] = useState<{ to: string; label: string; note: string; files: File[]; busy: boolean; error?: string } | null>(null);
 
   const [sync, setSync] = useState<SyncState>({ busy: false });
   const autoRan = useRef(false);
@@ -150,11 +152,13 @@ export default function SalesPage() {
     if (!to.length) return setMail({ ...mail, error: "Informe ao menos um e-mail." });
     const bad = to.find((x) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
     if (bad) return setMail({ ...mail, error: `E-mail inválido: ${bad}` });
+    if (mail.files.reduce((a, f) => a + f.size, 0) > MAIL_MAX_BYTES) return setMail({ ...mail, error: "Os anexos passam de 3 MB no total." });
     setMail({ ...mail, busy: true, error: undefined });
     try {
       if (!IS_MOCK) {
+        const attachments = await Promise.all(mail.files.map(async (f) => ({ filename: f.name, content: await toBase64(f) })));
         const syncedAt = `${dateBR(TODAY)} às ${sync.at ?? new Date().toTimeString().slice(0, 5)}`;
-        const res = await fetch("/api/sales/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, syncedAt, eventLabel: mail.label.trim(), note: mail.note.trim(), summary: buildSalesSummary(sales.items, cats.items) }) });
+        const res = await fetch("/api/sales/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, syncedAt, eventLabel: mail.label.trim(), note: mail.note.trim(), attachments, summary: buildSalesSummary(sales.items, cats.items) }) });
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
         if (!res.ok) throw new Error(body?.error ?? `O e-mail não saiu (erro ${res.status}).`);
       }
@@ -204,7 +208,7 @@ export default function SalesPage() {
         description={<>Pedidos da Sympla, sincronizados pela API ao abrir a tela. {sync.busy ? "Sincronizando…" : sync.at ? `Última sincronização: hoje às ${sync.at}.` : `Última atualização: ${imps.items[0]?.importedAt ?? "—"}.`}</>}
         actions={<>
           <Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("vendas-2027.csv", ["Evento", "Pedido", "Comprador", "E-mail", "Produto", "Qtd", "Pagos", "Cortesias", "Valor", "Data", "Situação", "Cupom"], rows.map((s) => [SOURCE_LABEL[sourceOf(s)], s.orderCode, s.buyerName, s.email, productName(s), s.quantity, paidQty(s), freeQty(s), s.amount.toFixed(2).replace(".", ","), dateBR(s.date), statusLabel(s.status), s.coupon])); toast(`${num(rows.length)} pedidos exportados.`); }}>Exportar relatório</Button>
-          <Button className="hide-sm" icon="paper-plane-tilt" onClick={() => setMail({ to: user?.email ?? "", label: "Bloco 3", note: "", busy: false })}>Enviar resumo por e-mail</Button>
+          <Button className="hide-sm" icon="paper-plane-tilt" onClick={() => setMail({ to: user?.email ?? "", label: "Bloco 3", note: "", files: [], busy: false })}>Enviar resumo por e-mail</Button>
           <Button className="hide-sm" icon="upload-simple" onClick={() => setImp(true)}>Importar planilha</Button>
           <Button variant="primary" icon="arrows-clockwise" loading={sync.busy} onClick={() => void syncSympla()}>Sincronizar com a Sympla</Button>
         </>} />
@@ -315,6 +319,17 @@ export default function SalesPage() {
           <TextField label="Destinatários" value={mail.to} onChange={(v) => setMail({ ...mail, to: v, error: undefined })} type="email" multiple placeholder="nome@empresa.com.br" help="Separe vários e-mails por vírgula (até 10)." error={mail.error} />
           <TextField label="Nome do bloco do evento" optional value={mail.label} onChange={(v) => setMail({ ...mail, label: v })} help="Aparece no título da frente do evento, por exemplo “Frente Evento - Bloco 3”." />
           <TextField label="Mensagem" optional value={mail.note} onChange={(v) => setMail({ ...mail, note: v })} help="Uma linha opcional logo abaixo da saudação." />
+          <div className="stack" style={{ gap: "var(--space-100)" }}>
+            <span className="ds-text-backoffice-label-md">Anexos <span className="muted">(opcional)</span></span>
+            <input type="file" multiple aria-label="Anexos" onChange={(e) => { const added = Array.from(e.target.files ?? []); e.target.value = ""; setMail((m) => m && { ...m, files: [...m.files, ...added], error: undefined }); }} />
+            {mail.files.map((f, i) => (
+              <span key={`${f.name}-${i}`} className="row-g ds-text-backoffice-body-sm">
+                <Icon name="file-text" size={16} /><span className="ellipsis grow">{f.name}</span><span className="muted nowrap">{(f.size / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB</span>
+                <IconButton icon="x" label={`Remover ${f.name}`} onClick={() => setMail((m) => m && { ...m, files: m.files.filter((_, j) => j !== i) })} />
+              </span>
+            ))}
+            <span className="ds-text-backoffice-body-sm muted">Até 3 MB no total.</span>
+          </div>
           {IS_MOCK && <Alert tone="info" title="Modo demonstração">Nada será enviado de verdade sem o banco configurado.</Alert>}
         </>}
       </Modal>
