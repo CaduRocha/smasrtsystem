@@ -11,8 +11,6 @@ import { Modal, useToast } from "@/components/ds/overlays";
 import { Select, TextArea, TextField } from "@/components/ds/fields";
 import { BarChart, Donut } from "@/components/ds/charts";
 import { StatusTag, statusLabel } from "@/components/admin/status";
-import { ImportWizard, type ImportConfig } from "@/components/admin/ImportWizard";
-import { toIsoDate, toNumber } from "@/lib/spreadsheet";
 import { Icon } from "@/components/ds/Icon";
 import { brl, brlShort, dateBR, dateShort, num, pct, TODAY } from "@/lib/format";
 import { downloadCsv } from "@/lib/csv";
@@ -45,7 +43,6 @@ export default function SalesPage() {
   const [kind, setKind] = useState("");
   const [view, setView] = useState<"geral" | Source>("geral");
   const [period, setPeriod] = useState("");
-  const [imp, setImp] = useState(false);
   const [catEdit, setCatEdit] = useState<Product | null>(null);
   const [mail, setMail] = useState<{ to: string; label: string; note: string; files: File[]; busy: boolean; error?: string } | null>(null);
 
@@ -170,39 +167,6 @@ export default function SalesPage() {
     }
   };
 
-  const importCfg: ImportConfig = {
-    entity: "pedidos da Sympla", dupKey: "orderCode", sampleFile: "sympla-pedidos-2026-12-02.xlsx",
-    fields: [{ key: "orderCode", label: "Nº do pedido", required: true }, { key: "buyerName", label: "Comprador", required: true }, { key: "email", label: "E-mail" }, { key: "category", label: "Nome do produto", required: true }, { key: "quantity", label: "Quantidade", required: true }, { key: "amount", label: "Valor", required: true }, { key: "status", label: "Situação", required: true }, { key: "date", label: "Data" }],
-    sourceColumns: ["Pedido", "Comprador", "E-mail do comprador", "Ingresso", "Qtd", "Valor (R$)", "Situação", "Data da compra"],
-    autoMap: { Pedido: "orderCode", Comprador: "buyerName", "E-mail do comprador": "email", Ingresso: "category", Qtd: "quantity", "Valor (R$)": "amount", "Situação": "status", "Data da compra": "date" },
-    sampleRows: [
-      { Pedido: "SYM-48299001", Comprador: "Rafaela Prado", "E-mail do comprador": "rafaela.prado@exemplo.com", Ingresso: "VIP · 2 dias", Qtd: "2", "Valor (R$)": "3380,00", "Situação": "Aprovado", "Data da compra": "2026-12-01" },
-      { Pedido: "SYM-48299038", Comprador: "Henrique Dias", "E-mail do comprador": "henrique.dias@exemplo.com", Ingresso: "Feira Normal · 2 dias", Qtd: "1", "Valor (R$)": "490,00", "Situação": "Aprovado", "Data da compra": "2026-12-01" },
-      { Pedido: sales.items.find((s) => s.status === "pendente")?.orderCode ?? "SYM-1", Comprador: sales.items.find((s) => s.status === "pendente")?.buyerName ?? "—", "E-mail do comprador": "", Ingresso: "Feira Normal · 1 dia", Qtd: "1", "Valor (R$)": "290,00", "Situação": "Aprovado", "Data da compra": "2026-11-29" },
-      { Pedido: "SYM-48299038", Comprador: "Henrique Dias", "E-mail do comprador": "henrique.dias@exemplo.com", Ingresso: "Feira Normal · 2 dias", Qtd: "1", "Valor (R$)": "490,00", "Situação": "Aprovado", "Data da compra": "2026-12-01" },
-      { Pedido: "SYM-48299075", Comprador: "Tríade Gestão", "E-mail do comprador": "eventos@triade.com.br", Ingresso: "Camarote Premium", Qtd: "12", "Valor (R$)": "0,00", "Situação": "Aprovado", "Data da compra": "2026-12-02" },
-      { Pedido: "SYM-48299112", Comprador: "Lia Monteiro", "E-mail do comprador": "lia.m@exemplo.com", Ingresso: "VIP · 1 dia", Qtd: "1", "Valor (R$)": "990,00", "Situação": "Pendente", "Data da compra": "2026-12-02" },
-    ],
-    classify: (r) => {
-      if (!r.category?.trim()) return { status: "erro", message: `Pedido ${r.orderCode}: falta o nome do produto.` };
-      return sales.items.some((s) => s.orderCode === r.orderCode) ? { status: "atualizar", message: "Pedido já importado: a situação será atualizada." } : { status: "novo" };
-    },
-    onConfirm: async (rows, _mode, meta) => {
-      // registra a importação primeiro (as vendas apontam para ela)
-      const imp = await imps.create({ eventId: EVENT_ID, fileName: meta.fileName, importedAt: `${dateBR(TODAY)} ${new Date().toTimeString().slice(0, 5)}`, user: user?.name ?? "Equipe", rows: meta.total, created: 0, updated: 0, duplicates: meta.duplicates, errors: meta.errors });
-      const mapped = rows.map((r) => ({
-        eventId: EVENT_ID, orderCode: r.orderCode, buyerName: r.buyerName, email: r.email, categoryId: cats.items.find((c) => norm(c.name) === norm(r.category))?.id ?? null,
-        items: [{ name: r.category.trim(), price: toNumber(r.amount) / (Number(r.quantity) || 1), quantity: Number(r.quantity) || 1 }],
-        quantity: Number(r.quantity) || 1, amount: toNumber(r.amount), date: toIsoDate(r.date ?? "") || TODAY,
-        status: (r.status.toLowerCase().startsWith("aprov") ? "aprovado" : r.status.toLowerCase().startsWith("cancel") ? "cancelado" : "pendente") as TicketSale["status"], importId: imp.id,
-      }));
-      const r = await db.ticketSales.upsertMany(mapped, "orderCode");
-      await imps.update(imp.id, { created: r.created, updated: r.updated });
-      await sales.reload();
-      return r;
-    },
-  };
-
   return (
     <>
       <PageHeader crumbs={[{ label: "Comercial" }, { label: "Vendas de ingressos" }]} title="Vendas de ingressos"
@@ -211,7 +175,6 @@ export default function SalesPage() {
           <Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("vendas-2027.csv", ["Evento", "Pedido", "Comprador", "E-mail", "Produto", "Qtd", "Pagos", "Cortesias", "Valor", "Data", "Situação", "Cupom"], rows.map((s) => [SOURCE_LABEL[sourceOf(s)], s.orderCode, s.buyerName, s.email, productName(s), s.quantity, paidQty(s), freeQty(s), s.amount.toFixed(2).replace(".", ","), dateBR(s.date), statusLabel(s.status), s.coupon])); toast(`${num(rows.length)} pedidos exportados.`); }}>Exportar relatório</Button>
           <SalesSchedule />
           <Button className="hide-sm" icon="paper-plane-tilt" onClick={() => setMail({ to: user?.email ?? "", label: "Bloco 3", note: "", files: [], busy: false })}>Enviar resumo por e-mail</Button>
-          <Button className="hide-sm" icon="upload-simple" onClick={() => setImp(true)}>Importar planilha</Button>
           <Button variant="primary" icon="arrows-clockwise" loading={sync.busy} onClick={() => void syncSympla()}>Sincronizar com a Sympla</Button>
         </>} />
       {sync.error && <Alert tone="critical" title="Não foi possível sincronizar com a Sympla">{sync.error}</Alert>}
@@ -313,7 +276,6 @@ export default function SalesPage() {
         ]} />
       )}
 
-      <ImportWizard open={imp} onClose={() => setImp(false)} config={importCfg} />
       <Modal open={!!mail} onClose={() => !mail?.busy && setMail(null)} title="Enviar resumo de vendas"
         footer={<><Button variant="tertiary" onClick={() => setMail(null)} disabled={mail?.busy}>Cancelar</Button><Button variant="primary" icon="paper-plane-tilt" loading={mail?.busy} onClick={() => void sendSummary()}>Enviar e-mail</Button></>}>
         {mail && <>

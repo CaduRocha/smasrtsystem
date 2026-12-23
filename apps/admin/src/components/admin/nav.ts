@@ -50,9 +50,9 @@ export const NAV: NavSection[] = [
 /** Atalhos da barra inferior no celular. O restante fica no botão "Menu". */
 export const BOTTOM_NAV: (NavLink & { icon: IconName })[] = [
   { label: "Dashboard", href: "/", icon: "squares-four", module: "dashboard" },
+  { label: "Vendas", href: "/vendas", icon: "ticket", module: "ingressos" }, // sempre na barra: é o mais consultado no celular
   { label: "Palestrantes", href: "/palestrantes", icon: "microphone-stage", module: "palestrantes" },
   { label: "Programação", href: "/programacao", icon: "calendar-blank", module: "programacao" },
-  { label: "Patrocínio", href: "/patrocinadores", icon: "handshake", module: "patrocinadores" },
 ];
 
 export const ALL_LINKS: (NavLink & { section: string; icon: IconName })[] = NAV.flatMap((s) =>

@@ -15,6 +15,10 @@ create table if not exists public.sales_report_schedules (
 
 alter table public.sales_report_schedules enable row level security;
 
+-- tabela nova não herda as permissões dadas em 20261210190000_permissoes_api.sql
+grant select, insert, update on public.sales_report_schedules to authenticated;
+grant all on public.sales_report_schedules to service_role;
+
 -- cria as políticas só se ainda não existirem (pode rodar de novo sem erro e sem apagar nada)
 do $$
 begin

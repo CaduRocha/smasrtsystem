@@ -5,12 +5,13 @@ import { useMemo } from "react";
 import { db } from "@/lib/data";
 import { useCollection } from "@/lib/use-collection";
 import { useAdmin, EVENT_ID } from "@/components/admin/AdminContext";
-import { Alert, Button, KpiPanel, PageHeader, Panel, Tag } from "@/components/ds/primitives";
+import { Alert, Button, KpiPanel, PageHeader, Panel, Progress, Tag } from "@/components/ds/primitives";
 import { HBars, LineChart, seriesColor } from "@/components/ds/charts";
 import { Icon } from "@/components/ds/Icon";
 import { Priority, StatusTag } from "@/components/admin/status";
 import { brl, brlShort, dateBR, dateShort, daysBetween, num, pct, TODAY } from "@/lib/format";
 import { conflictText, findConflicts } from "@/lib/schedule";
+import { buildSalesSummary, type SummaryFront } from "@/lib/sales-summary";
 
 export default function DashboardPage() {
   const { event, user } = useAdmin();
@@ -61,7 +62,14 @@ export default function DashboardPage() {
   const conflicts = findConflicts(sess.items, talks.items);
   const next = [...sess.items].filter((s) => s.date === "2027-03-04").sort((a, b) => a.start.localeCompare(b.start)).slice(0, 6);
   const days = event ? daysBetween(TODAY, event.startDate) : 0;
-  const goal = event?.ticketGoal ?? 1;
+  /** Mesmas contas da tela de Vendas: só pedidos aprovados; cortesia é ingresso de valor zero. */
+  const summary = useMemo(() => buildSalesSummary(sales.items, tcat.items), [sales.items, tcat.items]);
+  const freeOf = (f: SummaryFront) => f.products.reduce((a, p) => a + p.free, 0);
+  /** Big number de meta: porcentagem, barra e quanto foi vendido do valor da meta. Sem meta, avisa onde cadastrar. */
+  const goalKpi = (label: string, revenue: number, goal = 0) => (goal
+    ? { label, value: pct((revenue / goal) * 100), hint: <>{brlShort(revenue)} de {brlShort(goal)}<Progress value={(revenue / goal) * 100} label={label} /></> }
+    : { label, value: "—", hint: "Sem meta cadastrada em Edições do evento" });
+  const ev = summary.evento, party = summary.festa;
 
   return (
     <>
@@ -76,12 +84,25 @@ export default function DashboardPage() {
         </Alert>
       )}
 
-      <KpiPanel loading={loading} label="Vendas e receita" items={[
-        { label: "Ingressos vendidos", value: num(m.tickets), hint: `${pct((m.tickets / goal) * 100)} da meta de ${num(goal)} · ${num(m.courtesies)} cortesias à parte` },
-        { label: "Receita de ingressos", value: brlShort(m.ticketRev), hint: "Pedidos aprovados na Sympla", tip: "Valor bruto dos pedidos aprovados importados da Sympla, antes da taxa." },
-        { label: "Camarotes vendidos", value: `${num(m.boothSold.length)} de ${num(booths.items.length)}`, hint: brlShort(m.boothSold.reduce((a, b) => a + b.price, 0)) + " em camarotes" },
+      <div className="row-g" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+        <h2 className="ds-text-backoffice-heading-sm">Vendas de ingressos · Evento</h2>
+        <Button size="sm" variant="tertiary" href="/vendas" iconRight="arrow-right">Ver vendas</Button>
+      </div>
+      <KpiPanel loading={loading} label="Vendas do evento" items={[
+        { label: "Ingressos pagos", value: num(ev.paid), hint: `${num(freeOf(ev))} cortesias · ${num(ev.coupons)} com cupom` },
+        { label: "Receita bruta", value: brlShort(ev.revenue), hint: `ticket médio ${brl(ev.avgTicket)}`, tip: "Valor bruto dos pedidos aprovados na Sympla, antes da taxa." },
+        goalKpi("Meta total", ev.revenue, event?.revenueGoal),
+        goalKpi("Meta da pré-venda", ev.revenue, event?.presaleRevenueGoal),
+      ]} />
+      <h2 className="ds-text-backoffice-heading-sm">Vendas de ingressos · Festa de 10 anos</h2>
+      <KpiPanel loading={loading} label="Vendas da festa" items={[
+        { label: "Ingressos pagos", value: num(party.paid), hint: `${num(freeOf(party))} cortesias` },
+        { label: "Ingressos com cupom", value: num(party.coupons), hint: `${num(party.paid + freeOf(party))} ingressos emitidos no total` },
+        { label: "Receita bruta", value: brlShort(party.revenue), hint: `ticket médio ${brl(party.avgTicket)}` },
+        goalKpi("Meta da festa", party.revenue, event?.partyRevenueGoal),
       ]} />
       <KpiPanel loading={loading} label="Conteúdo e operação" items={[
+        { label: "Camarotes vendidos", value: `${num(m.boothSold.length)} de ${num(booths.items.length)}`, hint: brlShort(m.boothSold.reduce((a, b) => a + b.price, 0)) + " em camarotes" },
         { label: "Palestrantes", value: num(sp.items.length), hint: `${sp.items.filter((s) => s.status === "confirmado").length} confirmados` },
         { label: "Patrocinadores", value: num(so.items.length), hint: `${so.items.filter((s) => s.published).length} publicados no site` },
         { label: "Tarefas pendentes", value: num(pending.length), hint: late.length ? `${late.length} atrasadas` : "Nenhuma atrasada" },
