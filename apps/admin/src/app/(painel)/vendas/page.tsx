@@ -133,13 +133,13 @@ export default function SalesPage() {
     toast("Lotação salva.");
     setCatEdit(null);
   };
-  const ticketGoal = event?.ticketGoal || 1, partyGoal = event?.partyRevenueGoal || 0;
+  /** As duas metas são de receita bruta: a do evento é a "Meta de receita" da edição; a da festa, a "Meta de receita da festa". */
+  const eventGoal = event?.revenueGoal || 0, partyGoal = event?.partyRevenueGoal || 0;
   const bySource = (["evento", "festa"] as const).map((source) => {
     const list = sales.items.filter((s) => s.status === "aprovado" && sourceOf(s) === source);
     const paidN = sum(list, paidQty), revenue = sum(list, (s) => s.amount);
-    const goal = source === "evento"
-      ? { pct: (paidN / ticketGoal) * 100, text: `${num(paidN)} de ${num(ticketGoal)} ingressos pagos` }
-      : partyGoal ? { pct: (revenue / partyGoal) * 100, text: `${brl(revenue)} de ${brl(partyGoal)}` } : null;
+    const target = source === "evento" ? eventGoal : partyGoal;
+    const goal = target ? { pct: (revenue / target) * 100, target, text: `${brl(revenue)} de ${brl(target)}` } : null;
     return { source, paid: paidN, free: sum(list, freeQty), revenue, coupons: sum(list.filter((s) => s.coupon), (s) => s.quantity), goal };
   });
   const goalHint = view === "evento" ? bySource[0].goal : view === "festa" ? bySource[1].goal : null;
@@ -219,15 +219,15 @@ export default function SalesPage() {
         ))}
       </div>
       <KpiPanel loading={sales.loading} items={[
-        { label: "Ingressos vendidos (pagos)", value: num(paid), hint: view === "evento" ? <>{pct(goalHint!.pct)} da meta<Progress value={goalHint!.pct} label="Avanço da meta" /></> : `${num(paid + free)} ingressos emitidos no total` },
+        { label: "Ingressos vendidos (pagos)", value: num(paid), hint: `${num(paid + free)} ingressos emitidos no total` },
         { label: "Cortesias (valor zero)", value: num(free), hint: `${pct(paid + free ? (free / (paid + free)) * 100 : 0)} dos ingressos emitidos` },
-        { label: "Receita bruta", value: brlShort(rev), hint: view === "festa" && goalHint ? <>{pct(goalHint.pct)} da meta de {brlShort(partyGoal)}<Progress value={goalHint.pct} label="Avanço da meta" /></> : `ticket médio ${brl(paid ? rev / paid : 0)}` },
+        { label: "Receita bruta", value: brlShort(rev), hint: view !== "geral" && goalHint ? <>{pct(goalHint.pct)} da meta de {brlShort(goalHint.target)}<Progress value={goalHint.pct} label="Avanço da meta" /></> : `ticket médio ${brl(paid ? rev / paid : 0)}` },
         { label: "Ingressos com cupom", value: num(couponTickets), hint: `${num(sum(coupons, (c) => c.orders))} pedidos · ${num(coupons.length)} cupons diferentes` },
       ]} />
       {view === "geral" && (
         <div className="grid-2">
           {bySource.map((b) => (
-            <Panel key={b.source} title={SOURCE_LABEL[b.source]} description={b.source === "evento" ? "Meta em ingressos pagos" : "Meta em receita"}>
+            <Panel key={b.source} title={SOURCE_LABEL[b.source]} description="Meta em receita bruta">
               <div className="pbody stack" style={{ gap: "var(--space-300)" }}>
                 <DescList cols={2} items={[
                   { label: "Pagos", value: num(b.paid) }, { label: "Cortesias", value: num(b.free) },
