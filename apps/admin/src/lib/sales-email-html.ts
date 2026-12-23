@@ -7,6 +7,7 @@ import type { SalesSummary, SummaryFront } from "@/lib/sales-summary";
 
 const FONT = "'Segoe UI',Calibri,Arial,sans-serif";
 const INK = "#10104a", MUTED = "#545478", LINE = "#dedeea", NAVY = "#000049", PURPLE = "#4e008e", SOFT = "#f3f3f9";
+const ADMIN_URL = "https://admin.smartsummit.com.br";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export type SalesEmailInput = { summary: SalesSummary; syncedAt: string; eventLabel: string; note?: string };
@@ -58,7 +59,7 @@ export function salesEmail({ summary, syncedAt, eventLabel, note }: SalesEmailIn
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid ${LINE};">
   <tr><td bgcolor="${NAVY}" style="background-color:${NAVY};padding:22px 24px;font-family:${FONT};">
     <div style="font-size:20px;line-height:26px;font-weight:bold;color:#ffffff;">SmartSummit 2027</div>
-    <div style="font-size:13px;line-height:18px;color:#40c1ac;">Resumo de vendas · Sympla</div>
+    <div style="font-size:13px;line-height:18px;color:#40c1ac;">Gerado pelo <a href="${ADMIN_URL}" target="_blank" style="color:#40c1ac;text-decoration:underline;">SmartSystem - Backoffice SS</a> | Resumo de Vendas - Sympla</div>
   </td></tr>
   <tr><td height="3" bgcolor="${PURPLE}" style="height:3px;line-height:3px;font-size:0;background-color:${PURPLE};">&nbsp;</td></tr>
   <tr><td style="padding:20px 24px 4px;font-family:${FONT};font-size:14px;line-height:22px;color:${INK};">
@@ -75,6 +76,7 @@ export function salesEmail({ summary, syncedAt, eventLabel, note }: SalesEmailIn
 
   const lines = (f: SummaryFront) => f.products.map((x) => `  - ${x.name} | ${x.price ? brl(x.price) : "—"} | pagos ${num(x.paid)} | cortesia ${num(x.free)} | ${brl(x.revenue)}`);
   const text = [
+    `Gerado pelo SmartSystem - Backoffice SS (${ADMIN_URL}) | Resumo de Vendas - Sympla`, "",
     `Segue o resumo das vendas até ${syncedAt}`, ...(note ? ["", note] : []), "",
     evTitle, ...evKpis.map(([l, v]) => `${l}: ${v}`), ...lines(e), "",
     "Festa de 10 Anos", ...paKpis.map(([l, v]) => `${l}: ${v}`), ...lines(p),
