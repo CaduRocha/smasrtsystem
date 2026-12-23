@@ -17,6 +17,7 @@ import { Icon } from "@/components/ds/Icon";
 import { brl, brlShort, dateBR, dateShort, num, pct, TODAY } from "@/lib/format";
 import { downloadCsv } from "@/lib/csv";
 import { buildSalesSummary } from "@/lib/sales-summary";
+import { SalesSchedule } from "@/components/admin/SalesSchedule";
 
 /** Número do evento no link da Sympla (…/smart-summit-2027/3645571). */
 const symplaRef = (url?: string) => url?.trim().match(/(?:^|\/)(\d{5,})(?:[/?#]|$)/)?.[1] ?? "";
@@ -208,6 +209,7 @@ export default function SalesPage() {
         description={<>Pedidos da Sympla, sincronizados pela API ao abrir a tela. {sync.busy ? "Sincronizando…" : sync.at ? `Última sincronização: hoje às ${sync.at}.` : `Última atualização: ${imps.items[0]?.importedAt ?? "—"}.`}</>}
         actions={<>
           <Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("vendas-2027.csv", ["Evento", "Pedido", "Comprador", "E-mail", "Produto", "Qtd", "Pagos", "Cortesias", "Valor", "Data", "Situação", "Cupom"], rows.map((s) => [SOURCE_LABEL[sourceOf(s)], s.orderCode, s.buyerName, s.email, productName(s), s.quantity, paidQty(s), freeQty(s), s.amount.toFixed(2).replace(".", ","), dateBR(s.date), statusLabel(s.status), s.coupon])); toast(`${num(rows.length)} pedidos exportados.`); }}>Exportar relatório</Button>
+          <SalesSchedule />
           <Button className="hide-sm" icon="paper-plane-tilt" onClick={() => setMail({ to: user?.email ?? "", label: "Bloco 3", note: "", files: [], busy: false })}>Enviar resumo por e-mail</Button>
           <Button className="hide-sm" icon="upload-simple" onClick={() => setImp(true)}>Importar planilha</Button>
           <Button variant="primary" icon="arrows-clockwise" loading={sync.busy} onClick={() => void syncSympla()}>Sincronizar com a Sympla</Button>
