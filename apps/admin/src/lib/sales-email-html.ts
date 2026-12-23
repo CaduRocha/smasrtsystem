@@ -9,6 +9,8 @@ const FONT = "'Segoe UI',Calibri,Arial,sans-serif";
 const INK = "#10104a", MUTED = "#545478", LINE = "#dedeea", NAVY = "#000049", PURPLE = "#4e008e", SOFT = "#f3f3f9";
 const ADMIN_URL = "https://admin.smartsummit.com.br";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Quebras de linha da mensagem: `<br>` (também `<br/>` e `<br />`) ou Enter. O resto do texto é escapado. */
+const BREAK = /<br\s*\/?>|\r?\n/gi;
 
 /** Metas de receita do evento: a total e a da pré-venda (interna e externa). Zero não aparece. */
 export type SalesGoals = { total: number; presale: number };
@@ -89,7 +91,7 @@ export function salesEmail({ summary, syncedAt, eventLabel, note, goals }: Sales
   </td></tr>
   <tr><td height="3" bgcolor="${PURPLE}" style="height:3px;line-height:3px;font-size:0;background-color:${PURPLE};">&nbsp;</td></tr>
   <tr><td style="padding:20px 24px 4px;font-family:${FONT};font-size:14px;line-height:22px;color:${INK};">
-    Segue o resumo das vendas até <b>${esc(syncedAt)}</b>.${note ? `<br>${esc(note).replace(/\n/g, "<br>")}` : ""}
+    Segue o resumo das vendas até <b>${esc(syncedAt)}</b>.${note ? `<br>${note.split(BREAK).map(esc).join("<br>")}` : ""}
   </td></tr>
   <tr><td height="12" style="font-size:0;line-height:0;">&nbsp;</td></tr>
   ${section(evTitle, evKpis, e, goalRow(e.revenue, goals))}
@@ -103,7 +105,7 @@ export function salesEmail({ summary, syncedAt, eventLabel, note, goals }: Sales
   const lines = (f: SummaryFront) => f.products.map((x) => `  - ${x.name} | ${x.price ? brl(x.price) : "—"} | pagos ${num(x.paid)} | cortesia ${num(x.free)} | ${brl(x.revenue)}`);
   const text = [
     `Gerado pelo SmartSystem - Backoffice SS (${ADMIN_URL}) | Resumo de Vendas - Sympla`, "",
-    `Segue o resumo das vendas até ${syncedAt}`, ...(note ? ["", note] : []), "",
+    `Segue o resumo das vendas até ${syncedAt}`, ...(note ? ["", note.replace(BREAK, "\n")] : []), "",
     evTitle, ...evKpis.map(([l, v]) => `${l}: ${v}`), ...lines(e),
     ...(goals?.total ? [`% da meta total: ${pct((e.revenue / goals.total) * 100)} (${brl(e.revenue)} de ${brl(goals.total)})`] : []),
     ...(goals?.presale ? [`% da meta da pré-venda (interna e externa): ${pct((e.revenue / goals.presale) * 100)} (${brl(e.revenue)} de ${brl(goals.presale)})`] : []), "",

@@ -8,7 +8,7 @@ import { EVENT_ID, useAdmin } from "@/components/admin/AdminContext";
 import { DataTable, SearchInput, matchText } from "@/components/ds/DataTable";
 import { Alert, Button, DescList, IconButton, KpiPanel, PageHeader, Panel, Progress, Tabs, Tag } from "@/components/ds/primitives";
 import { Modal, useToast } from "@/components/ds/overlays";
-import { Select, TextField } from "@/components/ds/fields";
+import { Select, TextArea, TextField } from "@/components/ds/fields";
 import { BarChart, Donut } from "@/components/ds/charts";
 import { StatusTag, statusLabel } from "@/components/admin/status";
 import { ImportWizard, type ImportConfig } from "@/components/admin/ImportWizard";
@@ -318,7 +318,7 @@ export default function SalesPage() {
           <p>O e-mail leva as duas frentes, <b>Evento</b> e <b>Festa de 10 anos</b>, com os dados da última sincronização ({sync.at ? `hoje às ${sync.at}` : imps.items[0]?.importedAt ?? "—"}). Só pedidos aprovados entram.</p>
           <TextField label="Destinatários" value={mail.to} onChange={(v) => setMail({ ...mail, to: v, error: undefined })} type="email" multiple placeholder="nome@empresa.com.br" help="Separe vários e-mails por vírgula (até 10)." error={mail.error} />
           <TextField label="Nome do bloco do evento" optional value={mail.label} onChange={(v) => setMail({ ...mail, label: v })} help="Aparece no título da frente do evento, por exemplo “Frente Evento - Bloco 3”." />
-          <TextField label="Mensagem" optional value={mail.note} onChange={(v) => setMail({ ...mail, note: v })} help="Uma linha opcional logo abaixo da saudação." />
+          <TextArea label="Mensagem" optional value={mail.note} onChange={(v) => setMail({ ...mail, note: v })} max={1000} rows={3} help="Aparece logo abaixo da saudação. Para quebrar linha, use Enter ou <br>." />
           <div className="stack" style={{ gap: "var(--space-100)" }}>
             <span className="ds-text-backoffice-label-md">Anexos <span className="muted">(opcional)</span></span>
             <input type="file" multiple aria-label="Anexos" onChange={(e) => { const added = Array.from(e.target.files ?? []); e.target.value = ""; setMail((m) => m && { ...m, files: [...m.files, ...added], error: undefined }); }} />
