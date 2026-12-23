@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { db } from "@/lib/data";
+import { db, IS_MOCK } from "@/lib/data";
 import type { TicketCategory, TicketItem, TicketSale } from "@/lib/data/types";
 import { freeQty, normName as norm, paidQty, productLines } from "@/lib/tickets";
 import { useCollection } from "@/lib/use-collection";
@@ -16,6 +16,7 @@ import { toIsoDate, toNumber } from "@/lib/spreadsheet";
 import { Icon } from "@/components/ds/Icon";
 import { brl, brlShort, dateBR, dateShort, num, pct, TODAY } from "@/lib/format";
 import { downloadCsv } from "@/lib/csv";
+import { buildSalesSummary } from "@/lib/sales-summary";
 
 /** Número do evento no link da Sympla (…/smart-summit-2027/3645571). */
 const symplaRef = (url?: string) => url?.trim().match(/(?:^|\/)(\d{5,})(?:[/?#]|$)/)?.[1] ?? "";
@@ -43,6 +44,7 @@ export default function SalesPage() {
   const [period, setPeriod] = useState("");
   const [imp, setImp] = useState(false);
   const [catEdit, setCatEdit] = useState<Product | null>(null);
+  const [mail, setMail] = useState<{ to: string; label: string; note: string; busy: boolean; error?: string } | null>(null);
 
   const [sync, setSync] = useState<SyncState>({ busy: false });
   const autoRan = useRef(false);
@@ -141,6 +143,28 @@ export default function SalesPage() {
   const goalHint = view === "evento" ? bySource[0].goal : view === "festa" ? bySource[1].goal : null;
   const last = Array.from({ length: 14 }).map((_, i) => new Date(Date.parse(TODAY + "T12:00:00Z") - (13 - i) * 86400000).toISOString().slice(0, 10));
 
+  /** Manda o resumo (evento e festa, sempre os dois) para quem for escolhido, com a data da última sincronização. */
+  const sendSummary = async () => {
+    if (!mail) return;
+    const to = mail.to.split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean);
+    if (!to.length) return setMail({ ...mail, error: "Informe ao menos um e-mail." });
+    const bad = to.find((x) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
+    if (bad) return setMail({ ...mail, error: `E-mail inválido: ${bad}` });
+    setMail({ ...mail, busy: true, error: undefined });
+    try {
+      if (!IS_MOCK) {
+        const syncedAt = `${dateBR(TODAY)} às ${sync.at ?? new Date().toTimeString().slice(0, 5)}`;
+        const res = await fetch("/api/sales/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, syncedAt, eventLabel: mail.label.trim(), note: mail.note.trim(), summary: buildSalesSummary(sales.items, cats.items) }) });
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (!res.ok) throw new Error(body?.error ?? `O e-mail não saiu (erro ${res.status}).`);
+      }
+      toast(`Resumo de vendas enviado para ${to.join(", ")}.`, { icon: "paper-plane-tilt" });
+      setMail(null);
+    } catch (e) {
+      setMail({ ...mail, busy: false, error: e instanceof Error ? e.message : "O e-mail não saiu." });
+    }
+  };
+
   const importCfg: ImportConfig = {
     entity: "pedidos da Sympla", dupKey: "orderCode", sampleFile: "sympla-pedidos-2026-12-02.xlsx",
     fields: [{ key: "orderCode", label: "Nº do pedido", required: true }, { key: "buyerName", label: "Comprador", required: true }, { key: "email", label: "E-mail" }, { key: "category", label: "Nome do produto", required: true }, { key: "quantity", label: "Quantidade", required: true }, { key: "amount", label: "Valor", required: true }, { key: "status", label: "Situação", required: true }, { key: "date", label: "Data" }],
@@ -180,6 +204,7 @@ export default function SalesPage() {
         description={<>Pedidos da Sympla, sincronizados pela API ao abrir a tela. {sync.busy ? "Sincronizando…" : sync.at ? `Última sincronização: hoje às ${sync.at}.` : `Última atualização: ${imps.items[0]?.importedAt ?? "—"}.`}</>}
         actions={<>
           <Button className="hide-sm" icon="download-simple" onClick={() => { downloadCsv("vendas-2027.csv", ["Evento", "Pedido", "Comprador", "E-mail", "Produto", "Qtd", "Pagos", "Cortesias", "Valor", "Data", "Situação", "Cupom"], rows.map((s) => [SOURCE_LABEL[sourceOf(s)], s.orderCode, s.buyerName, s.email, productName(s), s.quantity, paidQty(s), freeQty(s), s.amount.toFixed(2).replace(".", ","), dateBR(s.date), statusLabel(s.status), s.coupon])); toast(`${num(rows.length)} pedidos exportados.`); }}>Exportar relatório</Button>
+          <Button className="hide-sm" icon="paper-plane-tilt" onClick={() => setMail({ to: user?.email ?? "", label: "Bloco 3", note: "", busy: false })}>Enviar resumo por e-mail</Button>
           <Button className="hide-sm" icon="upload-simple" onClick={() => setImp(true)}>Importar planilha</Button>
           <Button variant="primary" icon="arrows-clockwise" loading={sync.busy} onClick={() => void syncSympla()}>Sincronizar com a Sympla</Button>
         </>} />
@@ -283,6 +308,16 @@ export default function SalesPage() {
       )}
 
       <ImportWizard open={imp} onClose={() => setImp(false)} config={importCfg} />
+      <Modal open={!!mail} onClose={() => !mail?.busy && setMail(null)} title="Enviar resumo de vendas"
+        footer={<><Button variant="tertiary" onClick={() => setMail(null)} disabled={mail?.busy}>Cancelar</Button><Button variant="primary" icon="paper-plane-tilt" loading={mail?.busy} onClick={() => void sendSummary()}>Enviar e-mail</Button></>}>
+        {mail && <>
+          <p>O e-mail leva as duas frentes, <b>Evento</b> e <b>Festa de 10 anos</b>, com os dados da última sincronização ({sync.at ? `hoje às ${sync.at}` : imps.items[0]?.importedAt ?? "—"}). Só pedidos aprovados entram.</p>
+          <TextField label="Destinatários" value={mail.to} onChange={(v) => setMail({ ...mail, to: v, error: undefined })} type="email" multiple placeholder="nome@empresa.com.br" help="Separe vários e-mails por vírgula (até 10)." error={mail.error} />
+          <TextField label="Nome do bloco do evento" optional value={mail.label} onChange={(v) => setMail({ ...mail, label: v })} help="Aparece no título da frente do evento, por exemplo “Frente Evento - Bloco 3”." />
+          <TextField label="Mensagem" optional value={mail.note} onChange={(v) => setMail({ ...mail, note: v })} help="Uma linha opcional logo abaixo da saudação." />
+          {IS_MOCK && <Alert tone="info" title="Modo demonstração">Nada será enviado de verdade sem o banco configurado.</Alert>}
+        </>}
+      </Modal>
       <Modal open={!!catEdit} onClose={() => setCatEdit(null)} title="Lotação do produto"
         footer={<><Button variant="tertiary" onClick={() => setCatEdit(null)}>Cancelar</Button><Button variant="primary" onClick={() => { if (catEdit) void saveCapacity(catEdit); }}>Salvar lotação</Button></>}>
         {catEdit && <>
