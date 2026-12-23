@@ -6,10 +6,10 @@ import { freeQty, normName as norm, paidQty, productLines } from "@/lib/tickets"
 import { useCollection } from "@/lib/use-collection";
 import { EVENT_ID, useAdmin } from "@/components/admin/AdminContext";
 import { DataTable, SearchInput, matchText } from "@/components/ds/DataTable";
-import { Alert, Button, DescList, IconButton, KpiPanel, PageHeader, Panel, Progress, Tabs, Tag } from "@/components/ds/primitives";
+import { Alert, Button, DescList, IconButton, KpiPanel, PageHeader, Panel, Progress, Segmented, Tabs, Tag } from "@/components/ds/primitives";
 import { Modal, useToast } from "@/components/ds/overlays";
 import { Select, TextArea, TextField } from "@/components/ds/fields";
-import { BarChart, Donut } from "@/components/ds/charts";
+import { BarChart, Donut, seriesColor } from "@/components/ds/charts";
 import { StatusTag, statusLabel } from "@/components/admin/status";
 import { Icon } from "@/components/ds/Icon";
 import { brl, brlShort, dateBR, dateShort, num, pct, TODAY } from "@/lib/format";
@@ -43,6 +43,7 @@ export default function SalesPage() {
   const [kind, setKind] = useState("");
   const [view, setView] = useState<"geral" | Source>("geral");
   const [period, setPeriod] = useState("");
+  const [daily, setDaily] = useState<"todos" | "pagos" | "cortesias">("todos");
   const [catEdit, setCatEdit] = useState<Product | null>(null);
   const [mail, setMail] = useState<{ to: string; label: string; note: string; files: File[]; busy: boolean; error?: string } | null>(null);
 
@@ -209,8 +210,13 @@ export default function SalesPage() {
 
       {tab === "pedidos" && <>
         <div className="grid-2-1">
-          <Panel title="Ingressos por dia" description="Últimos 14 dias · aprovados, pagos e cortesias">
-            <BarChart label="Ingressos por dia" labels={last.map((d) => dateShort(d).split(" ")[0])} series={[{ name: "Ingressos", values: last.map((d) => ok.filter((s) => s.date === d).reduce((a, s) => a + s.quantity, 0)) }]} format={(v) => num(Math.round(v))} height={220} />
+          <Panel title="Ingressos por dia" description={`Últimos 14 dias · aprovados · ${daily === "todos" ? "pagos e cortesias lado a lado" : daily}`}
+            actions={<Segmented className="seg--pill" label="Tipo de ingresso" value={daily} onChange={setDaily} items={[{ value: "todos", label: "Todos" }, { value: "pagos", label: "Pagos" }, { value: "cortesias", label: "Cortesias" }]} />}>
+            <BarChart label="Ingressos por dia" labels={last.map((d) => dateShort(d).split(" ")[0])} format={(v) => num(Math.round(v))} height={220}
+              series={[
+                ...(daily !== "cortesias" ? [{ name: "Pagos", color: seriesColor(0), values: last.map((d) => sum(ok.filter((s) => s.date === d), paidQty)) }] : []),
+                ...(daily !== "pagos" ? [{ name: "Cortesias", color: seriesColor(1), values: last.map((d) => sum(ok.filter((s) => s.date === d), freeQty)) }] : []),
+              ]} />
           </Panel>
           <Panel title="Receita por produto">
             <Donut items={[...new Set(okLines.map((l) => l.name))].map((n) => ({ label: n, value: sum(okLines.filter((l) => l.name === n), (l) => l.revenue) })).filter((i) => i.value > 0)} format={brlShort} center={<><span className="ds-text-backoffice-body-sm muted">Total</span><span className="ds-text-backoffice-heading-md">{brlShort(rev)}</span></>} size={152} />

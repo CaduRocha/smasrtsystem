@@ -183,11 +183,11 @@ export function Tabs<T extends string>({ value, onChange, items, label }: {
 }
 
 // ---------- Segmented ----------
-export function Segmented<T extends string>({ value, onChange, items, label, fit }: {
-  value: T; onChange: (v: T) => void; items: { value: T; label: string; icon?: IconName }[]; label: string; fit?: boolean;
+export function Segmented<T extends string>({ value, onChange, items, label, fit, className }: {
+  value: T; onChange: (v: T) => void; items: { value: T; label: string; icon?: IconName }[]; label: string; fit?: boolean; className?: string;
 }) {
   return (
-    <div className={cx("seg", fit && "segf", "ds-text-backoffice-body-md")} role="radiogroup" aria-label={label}>
+    <div className={cx("seg", fit && "segf", className, "ds-text-backoffice-body-md")} role="radiogroup" aria-label={label}>
       {items.map((it) => (
         <button key={it.value} type="button" role="radio" aria-checked={it.value === value} className="seg__i" onClick={() => onChange(it.value)}>
           {it.icon && <Icon name={it.icon} size={16} />}
