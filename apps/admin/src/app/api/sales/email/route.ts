@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     return fail("Supabase não configurado.", 501);
   }
 
-  const body = (await req.json().catch(() => ({}))) as { to?: unknown; syncedAt?: unknown; eventLabel?: unknown; note?: unknown; attachments?: unknown; summary?: Partial<SalesSummary> };
+  const body = (await req.json().catch(() => ({}))) as { to?: unknown; syncedAt?: unknown; eventLabel?: unknown; note?: unknown; attachments?: unknown; goals?: { total?: unknown; presale?: unknown }; summary?: Partial<SalesSummary> };
   const to = [...new Set((Array.isArray(body.to) ? body.to : []).map((x) => s(x, 200).trim().toLowerCase()).filter(Boolean))];
   if (!to.length) return fail("Informe o destinatário.", 400);
   if (to.length > 10) return fail("No máximo 10 destinatários por envio.", 400);
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   if (!body.summary) return fail("Resumo ausente.", 400);
 
   const syncedAt = s(body.syncedAt, 40) || new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const { html, text } = salesEmail({ summary: { evento: front(body.summary.evento), festa: front(body.summary.festa) }, syncedAt, eventLabel: s(body.eventLabel, 60).trim(), note: s(body.note, 1000).trim() || undefined });
+  const { html, text } = salesEmail({ summary: { evento: front(body.summary.evento), festa: front(body.summary.festa) }, syncedAt, eventLabel: s(body.eventLabel, 60).trim(), note: s(body.note, 1000).trim() || undefined, goals: { total: n(body.goals?.total), presale: n(body.goals?.presale) } });
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

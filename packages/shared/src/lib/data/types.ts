@@ -32,6 +32,10 @@ export interface EventEdition {
   /** Festa de 10 anos: link ou número do outro evento na Sympla, e a meta de receita dela. */
   partySymplaUrl?: string;
   partyRevenueGoal?: number;
+  /** Metas de receita por fase da venda do evento (somam, idealmente, a meta de receita). */
+  presaleRevenueGoal?: number; // pré-venda interna e externa
+  warmupRevenueGoal?: number; // aquecimento
+  finalRevenueGoal?: number; // reta final
 }
 
 // ---------- Conteúdo ----------

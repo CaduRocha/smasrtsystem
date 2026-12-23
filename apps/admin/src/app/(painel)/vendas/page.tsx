@@ -158,7 +158,7 @@ export default function SalesPage() {
       if (!IS_MOCK) {
         const attachments = await Promise.all(mail.files.map(async (f) => ({ filename: f.name, content: await toBase64(f) })));
         const syncedAt = `${dateBR(TODAY)} às ${sync.at ?? new Date().toTimeString().slice(0, 5)}`;
-        const res = await fetch("/api/sales/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, syncedAt, eventLabel: mail.label.trim(), note: mail.note.trim(), attachments, summary: buildSalesSummary(sales.items, cats.items) }) });
+        const res = await fetch("/api/sales/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, syncedAt, eventLabel: mail.label.trim(), note: mail.note.trim(), attachments, goals: { total: event?.revenueGoal ?? 0, presale: event?.presaleRevenueGoal ?? 0 }, summary: buildSalesSummary(sales.items, cats.items) }) });
         const body = (await res.json().catch(() => null)) as { error?: string } | null;
         if (!res.ok) throw new Error(body?.error ?? `O e-mail não saiu (erro ${res.status}).`);
       }

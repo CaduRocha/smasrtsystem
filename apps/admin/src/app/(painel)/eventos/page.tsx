@@ -103,7 +103,10 @@ export default function EventsPage() {
               <TextField className="s2" label="Festa de 10 anos: evento na Sympla" optional value={edit.partySymplaUrl ?? ""} onChange={(v) => setEdit({ ...edit, partySymplaUrl: v.trim() })} help="Link ou número do evento. As vendas dele aparecem separadas em Vendas de ingressos." />
               <TextField label="Meta de receita da festa" optional prefix="R$" value={(edit.partyRevenueGoal ?? 0).toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, partyRevenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
               <TextField label="Meta de ingressos" value={edit.ticketGoal} onChange={(v) => setEdit({ ...edit, ticketGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
-              <TextField label="Meta de receita" prefix="R$" value={edit.revenueGoal.toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, revenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
+              <TextField label="Meta de receita" prefix="R$" value={edit.revenueGoal.toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, revenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" help="Meta total do evento. A porcentagem em Vendas de ingressos sai daqui." />
+              <TextField label="Meta da pré-venda (interna e externa)" optional prefix="R$" value={(edit.presaleRevenueGoal ?? 0).toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, presaleRevenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" help="Entra no e-mail de resumo de vendas." />
+              <TextField label="Meta do aquecimento" optional prefix="R$" value={(edit.warmupRevenueGoal ?? 0).toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, warmupRevenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
+              <TextField label="Meta da reta final" optional prefix="R$" value={(edit.finalRevenueGoal ?? 0).toLocaleString("pt-BR")} onChange={(v) => setEdit({ ...edit, finalRevenueGoal: Number(v.replace(/\D/g, "")) })} inputMode="numeric" />
             </div>
             <div className="fgrid fgrid--2">
               <UploadField label="Imagem principal" help="JPG, 2400 × 1260 px." accept="image/*" onFile={() => toast("Imagem recebida. O upload de imagem da edição entra numa próxima versão.")} />

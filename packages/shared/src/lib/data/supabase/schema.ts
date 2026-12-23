@@ -49,7 +49,7 @@ const drop: Conv = () => undefined;
 const num: Conv = (v) => (v === null || v === undefined ? v : Number(v));
 
 export const TABLES = {
-  events: { table: "events", read: { revenueGoal: num, ticketGoal: num, partyRevenueGoal: num }, order: { column: "start_date", ascending: false } },
+  events: { table: "events", read: { revenueGoal: num, ticketGoal: num, partyRevenueGoal: num, presaleRevenueGoal: num, warmupRevenueGoal: num, finalRevenueGoal: num }, order: { column: "start_date", ascending: false } },
   roles: { table: "roles", order: { column: "created_at", ascending: true } },
   users: { table: "profiles", cols: { lastAccess: "last_access_at" }, read: { lastAccess }, write: { lastAccess: drop }, order: { column: "created_at", ascending: true } },
   tracks: { table: "tracks" },
