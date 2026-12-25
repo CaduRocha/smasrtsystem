@@ -88,7 +88,7 @@ export function SalesSchedule() {
   const on = !!saved?.enabled;
   return (
     <>
-      <Button className="hide-sm" icon={on ? "clock" : "clock-counter-clockwise"} onClick={open}>{on ? "Envio diário: ligado" : "Envio diário: pausado"}</Button>
+      <Button icon={on ? "clock" : "clock-counter-clockwise"} onClick={open}>{on ? "Envio diário: ligado" : "Envio diário: pausado"}</Button>
       <Modal open={!!edit} onClose={() => !busy && setEdit(null)} title="Envio diário do resumo de vendas"
         footer={<>
           {canEdit && <Button variant="tertiary" icon="paper-plane-tilt" className="grow" loading={busy === "test"} disabled={!!busy} onClick={() => void onTest()}>Testar agora</Button>}
